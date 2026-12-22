@@ -11,6 +11,7 @@ const AVATARS = ['lion', 'panda', 'lapin', 'chat', 'tigre', 'grenouille', 'chien
 const LMAX = 10;
 const starsHtml = (n, of = 3) => range(1, of).map(i => img('2b50', i <= n ? '' : 'dim')).join('');
 const btn = (ic, cls = '', label = '') => `<button class="btn ${cls}" aria-label="${label}">${Art.icon(ic)}</button>`;
+const X = `<button class="btn x" aria-label="Fermer">${Art.icon('close')}</button>`;
 const animalsMax = Object.keys(ANIMALS).length;
 let greeted = false;
 
@@ -40,7 +41,7 @@ const gaugeHtml = () => { const p = Store.p, n = Store.need(); return `<div clas
 function home() {
   if (overtime()) return;
   const p = Store.p;
-  const s = el(`<div class="home"><div class="top"><button class="avatar mini">${img(face(p.av))}</button><span class="pill big">${img('2b50')}${p.stars}</span><span class="grow"></span><button class="btn soft" aria-label="Parents">${img('2699-fe0f')}</button></div>
+  const s = el(`<div class="home"><div class="top"><button class="avatar mini">${img(face(p.av))}</button><span class="pill big">${img('2b50')}${p.stars}</span><span class="grow"></span><button class="btn soft" aria-label="Parents">${img('2699-fe0f')}<b>Parents</b></button></div>
     <div class="isles"></div><div class="bottom"><button class="fox">${img('1f98a')}</button>${gaugeHtml()}<button class="big3 pk">${img('1f3de-fe0f')}<b>Parc</b></button><button class="big3 al">${img(face(p.owned[p.owned.length - 1]))}<b>${p.owned.length}/${animalsMax}</b></button></div></div>`);
   Object.keys(WORLDS).forEach((k, i) => {
     const w = WORLDS[k], n = w.games.reduce((t, g) => t + Store.game(g).lvl, 0), crown = w.games.every(g => Store.game(g).lvl >= 5);
@@ -151,9 +152,9 @@ function album() {
   tap(s.querySelector('.btn'), home); show(s, { bg: 'animaux', back: home }); Snd.say('album');
 }
 function sheet(a) {
-  const m = el(`<div class="modal"><div class="sheet"><div class="pic">${img(face(a))}</div><div class="txt"><h2>${ANIMALS[a][1]}</h2><p>${ANIMALS[a][2]}</p><button class="btn go">${Art.icon('speaker')}</button></div></div></div>`), say = () => { jump(m.querySelector('img')); Snd.say(['a_' + a, CRIES[a] ? 'snd:' + CRIES[a] : null, 'f_' + a]); };
+  const m = el(`<div class="modal"><div class="sheet">${X}<div class="pic">${img(face(a))}</div><div class="txt"><h2>${ANIMALS[a][1]}</h2><p>${ANIMALS[a][2]}</p><button class="btn go">${Art.icon('speaker')}</button></div></div></div>`), say = () => { jump(m.querySelector('img')); Snd.say(['a_' + a, CRIES[a] ? 'snd:' + CRIES[a] : null, 'f_' + a]); };
   const old = backAction, close = () => { m.remove(); backAction = old; Snd.stop(); }; backAction = close;
-  m.addEventListener('click', ev => { if (ev.target === m) close(); }); tap(m.querySelector('.btn'), say, true); $app.firstChild.append(m); say();
+  m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.x')) close(); }); tap(m.querySelector('.btn'), say, true); $app.firstChild.append(m); say();
 }
 
 // ---- Parc : bac à sable avec les animaux gagnés ----
@@ -189,8 +190,8 @@ function park() {
 // ---- Espace parents ----
 function gate(ok) {
   const a = 6 + rnd(4), b = 6 + rnd(4), then = typeof ok === 'function' ? ok : parents, old = backAction; let v = '';
-  const m = el(`<div class="modal"><div class="sheet code"><h2>Espace parents</h2><p class="calcq">${a} × ${b} = <b>?</b></p><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button>${n}</button>`).join('')}</div></div></div>`), out = m.querySelector('.calcq b');
-  const close = () => { m.remove(); backAction = old; }; backAction = close; m.addEventListener('click', ev => { if (ev.target === m) close(); });
+  const m = el(`<div class="modal"><div class="sheet code">${X}<h2>Espace parents</h2><p class="calcq">${a} × ${b} = <b>?</b></p><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button>${n}</button>`).join('')}</div></div></div>`), out = m.querySelector('.calcq b');
+  const close = () => { m.remove(); backAction = old; }; backAction = close; m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.x')) close(); });
   m.querySelectorAll('.keys button').forEach(k => tap(k, () => { v += k.textContent; out.textContent = v; if (v.length < 2) return; if (+v === a * b) { m.remove(); backAction = old; then(); } else { v = ''; out.textContent = '?'; Snd.play('bad'); } }));
   $app.firstChild.append(m); Snd.say('parents');
 }
@@ -218,7 +219,7 @@ function parents() {
 // Limite de temps quotidienne : vérifiée entre deux activités, jamais au milieu d'une partie
 function overtime() {
   const t = Store.today(), l = Store.d.limit; if (!l || t.sec < (l + t.extra) * 60) return false;
-  const s = el(`<div class="center sleepy">${img('1f98a')}<button class="btn soft corner" aria-label="Parents">${img('2699-fe0f')}</button></div>`);
+  const s = el(`<div class="center sleepy">${img('1f98a')}<button class="btn soft corner" aria-label="Parents">${img('2699-fe0f')}<b>Parents</b></button></div>`);
   tap(s.querySelector('.btn'), () => gate(() => { t.extra = Math.ceil(t.sec / 60) - l + 10; Store.save(); home(); }));
   show(s, { bg: 'nuit', back: () => 'exit' }); Snd.say('pause'); return true;
 }

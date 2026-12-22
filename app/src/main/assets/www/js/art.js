@@ -35,7 +35,7 @@ const Art = (() => {
   const ICON = {
     home: '<path d="M4 12 12 4.5 20 12M6.5 10.5V19H17.5V10.5"/>', back: '<path d="M14.5 5 7.5 12 14.5 19"/>', play: '<path d="M8 5.5V18.5L18.5 12Z" fill="currentColor"/>',
     gear: '<circle cx="12" cy="12" r="3.2"/><path d="M12 3.5V6M12 18V20.5M3.5 12H6M18 12H20.5M6 6 7.8 7.8M16.2 16.2 18 18M18 6 16.2 7.8M7.8 16.2 6 18"/>',
-    speaker: '<path d="M4.5 9.5H8L12.5 5.5V18.5L8 14.5H4.5Z" fill="currentColor"/><path d="M16 9Q18 12 16 15M18.7 6.5Q22 12 18.7 17.5"/>', plus: '<path d="M12 5V19M5 12H19"/>', again: '<path d="M19 12A7 7 0 1 1 16.5 6.6M17 3V7.2H12.8"/>', check: '<path d="M5 12.5 10 17.5 19 7"/>'
+    speaker: '<path d="M4.5 9.5H8L12.5 5.5V18.5L8 14.5H4.5Z" fill="currentColor"/><path d="M16 9Q18 12 16 15M18.7 6.5Q22 12 18.7 17.5"/>', plus: '<path d="M12 5V19M5 12H19"/>', again: '<path d="M19 12A7 7 0 1 1 16.5 6.6M17 3V7.2H12.8"/>', close: '<path d="M6 6 18 18M18 6 6 18"/>', check: '<path d="M5 12.5 10 17.5 19 7"/>'
   };
   const icon = n => `<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">${ICON[n]}</svg>`;
   return { bg: t => BG[t](), hab: h => `<svg viewBox="0 0 100 70" preserveAspectRatio="xMidYMid slice">${HAB[h]}</svg>`, jar, bowl, splash, basket, island, icon };
