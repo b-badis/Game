@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const [dir, w = 800, h = 360, lvl = 1] = process.argv.slice(2);
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const ids = ['suite', 'intrus', 'memo', 'sudoku', 'compte', 'compare', 'calcul', 'train', 'ballons', 'melange', 'tri', 'simon', 'ombre', 'cri', 'repas', 'maison'];
+  const ids = process.env.JEUX ? process.env.JEUX.split(',') : ['suite', 'intrus', 'memo', 'sudoku', 'compte', 'compare', 'calcul', 'train', 'ballons', 'melange', 'tri', 'simon', 'ombre', 'cri', 'repas', 'maison'];
   const one = async id => {
     const c = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: true }), p = await c.newPage(); const errs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => /manquant/.test(m.text()) && errs.push(m.text()));
@@ -20,7 +20,7 @@ const [dir, w = 800, h = 360, lvl = 1] = process.argv.slice(2);
       if (await p.$('.acts:not(.hid), .present')) { ok = true; break; }
       if (!await p.evaluate(() => window.R && !R.lock && !R.dead)) { await p.waitForTimeout(60); continue; }
       if (id === 'memo') {
-        const pt = await p.evaluate(() => { const cs = [...document.querySelectorAll('.card:not(.open)')]; const a = cs[0]; if (!a) return []; const o = document.querySelector('.card.open:not(.won)'); if (o) return []; return [a, cs.find(x => x !== a && x.dataset.c === a.dataset.c)].map(n => centre(n).slice(0, 2)); });
+        const pt = await p.evaluate(() => { const cs = [...document.querySelectorAll('.card:not(.open)')], o = [...document.querySelectorAll('.card.open:not(.won)')]; if (o.length === 1) return [cs.find(x => x.dataset.c === o[0].dataset.c)].map(n => centre(n).slice(0, 2)); const a = cs[0]; if (!a || o.length) return []; return [a, cs.find(x => x !== a && x.dataset.c === a.dataset.c)].map(n => centre(n).slice(0, 2)); });
         for (const q of pt) await p.mouse.click(...q); await p.waitForTimeout(620);
       } else if (id === 'simon') {
         const n = await p.evaluate(() => document.querySelector('.simon').classList.contains('demo') ? 0 : S.length); if (!n) { await p.waitForTimeout(80); continue; }
