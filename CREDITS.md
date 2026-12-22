@@ -1,0 +1,15 @@
+# Crédits
+- Images : [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), Microsoft, licence MIT.
+- Police : [Fredoka](https://github.com/hafontia/Fredoka-One), licence SIL OFL 1.1.
+- Voix : synthèse avec [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) et [Piper](https://github.com/rhasspy/piper) « siwis », d'après le corpus SIWIS (CC-BY 4.0).
+- Cris d'animaux : extraits (coupés, volume ajusté) de clips Freesound réunis dans [ESC-50](https://github.com/karolpiczak/ESC-50) :
+  - dog: clip derived from Miniature Dachshund Bark - Indoors.wav (http://www.freesound.org/people/Ligidium/sounds/192236/) by Ligidium — CC0
+  - chirping_birds: clip derived from Sylvia communis (slavka gray). (http://www.freesound.org/people/urupin/sounds/159609/) by urupin — CC-BY
+  - sheep: clip derived from 1202_sheep_and_goats.wav (http://www.freesound.org/people/reinsamba/sounds/57795/) by reinsamba — CC-BY
+  - frog: clip derived from 200703101950PacificChorusFrogsChorusAndTrainNR.flac (http://www.freesound.org/people/daveincamas/sounds/32515/) by daveincamas — CC-BY
+  - cow: clip derived from Distressed Mother Cow and Calves.wav (http://www.freesound.org/people/lolamadeus/sounds/194899/) by lolamadeus — CC0
+  - pig: clip derived from Pigs-01.flac (http://www.freesound.org/people/Erdie/sounds/37870/) by Erdie — CC-BY
+  - rooster: clip derived from animals-hen-rooster-Blaafarveverket-090721.wav (http://www.freesound.org/people/ra_gun/sounds/81270/) by ra_gun — CC0
+  - hen: clip derived from Farm house - Chicken 4.wav (http://www.freesound.org/people/E330/sounds/244318/) by E330 — CC-BY
+  - cat: clip derived from 20100423.hungry.cats.05.wav (http://www.freesound.org/people/dobroide/sounds/95698/) by dobroide — CC-BY
+  - crow: clip derived from ANML_M_Ext_Crows_Flock_Angry2.wav (http://www.freesound.org/people/conleec/sounds/173865/) by conleec — CC0
