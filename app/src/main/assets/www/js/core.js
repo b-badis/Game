@@ -1,6 +1,8 @@
 /* Outils communs : DOM, hasard, sauvegarde, effets, glisser-déposer. */
 const { ANIMALS, EXTRA, LEGEND, COLORS, MIXES, COUNT, FOODS, MEALS, HABITATS, CRIES, SORT, CATS, DECOR, VOICE } = DATA;
 const $app = document.getElementById('app'), $bg = document.getElementById('bg'), $fx = document.getElementById('fx');
+// Anciennes versions du moteur web d'Android (avant 2020)
+if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function (...n) { this.textContent = ''; this.append(...n); };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const rnd = n => Math.floor(Math.random() * n);
 const pick = a => a[rnd(a.length)];

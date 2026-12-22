@@ -16,7 +16,7 @@ let greeted = false;
 
 // ---- Accueil / profils ----
 function splash() {
-  const s = el(`<div class="center"><div class="title">${[...'Safari'].map((c, i) => `<span style="--i:${i};--c:${CONF[i % 7]}">${c}</span>`).join('')}<br>${[...'Malin'].map((c, i) => `<span style="--i:${i + 6};--c:${CONF[(i + 3) % 7]}">${c}</span>`).join('')}</div>
+  const s = el(`<div class="center"><div class="title">${[...'Safari'].map((c, i) => `<span data-c="${c}" style="--i:${i};--c:${CONF[i % 7]}">${c}</span>`).join('')}<br>${[...'Malin'].map((c, i) => `<span data-c="${c}" style="--i:${i + 6};--c:${CONF[(i + 3) % 7]}">${c}</span>`).join('')}</div>
     <div class="crew">${['1f418', '1f981', '1f98a', '1f43c', '1f992'].map((e, i) => img(e, 'c' + i)).join('')}</div>${btn('play', 'go huge', 'Jouer')}</div>`);
   tap(s.querySelector('.btn'), () => { Store.d.profiles.length === 1 ? home() : Store.d.profiles.length ? profiles() : newProfile(); });
   show(s, { bg: 'home' });
