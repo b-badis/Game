@@ -1,6 +1,6 @@
 # Safari Malin 🦊
 
-Jeu éducatif Android pour enfants d'environ 5 ans, en français, entièrement guidé par la voix (aucune lecture nécessaire).
+Jeu éducatif Android pour enfants d'environ 5 ans, en français et en arabe standard, entièrement guidé par la voix (aucune lecture nécessaire).
 Fonctionne hors ligne, sans publicité, sans achat, sans aucune permission.
 
 **Installer :** copier `dist/SafariMalin.apk` sur le téléphone ou la tablette (Android 7 ou plus), l'ouvrir et accepter l'installation.
@@ -27,6 +27,10 @@ node tools/fuzz.js                             # tous les jeux × niveaux × 3 f
 node tools/bot.js /tmp/captures 800 360 1      # joue chaque jeu jusqu'au bout
 ```
 Les textes parlés sont dans `js/data.js` ; après modification, supprimer les `.ogg` concernés et relancer `tools/build_voices.py`.
+
+Version arabe : textes vocalisés dans `js/data-ar.js`, voix dans `voice/ar/`, créées et contrôlées par `tools/build_voices_ar.py`
+(ajouter les identifiants séparés par des virgules pour refaire certaines phrases). La langue se choisit sur l'écran titre ou dans l'espace parents.
+`LANGUE=ar` devant `node tools/bot.js` ou `node tools/screens.js` teste le jeu en arabe.
 
 Pour qu'une mise à jour s'installe par-dessus l'ancienne version, l'APK doit être signé avec **la même clé**
 (`safari-malin.jks` + `keystore.properties`, à la racine, non versionnés).

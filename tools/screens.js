@@ -3,6 +3,7 @@ const { chromium } = require('playwright'); const [dir, w = 800, h = 360] = proc
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] }), p = await (await b.newContext({ viewport: { width: +w, height: +h } })).newPage();
   p.on('pageerror', e => console.log('ERREUR', e.message)); p.setDefaultTimeout(8000); await p.goto('http://localhost:8123/');
+  const lang = process.env.LANGUE || 'fr'; if (lang === 'ar') await p.click('[data-l=ar]', { force: true });
   const shot = async (n, ms = 900) => { await p.waitForTimeout(ms); await p.screenshot({ path: `${dir}/x-${n}-${w}.png` }); };
   await shot('titre', 1600); await p.click('.btn.huge', { force: true }); await shot('avatars'); await p.click('.avgrid .tile:nth-child(2)', { force: true }); await p.waitForSelector('.home', { timeout: 8000 }); 
   await p.evaluate(() => { const q = Store.p; q.stars = 47; q.gauge = 2; q.owned.push('lion', 'elephant', 'vache', 'licorne', 'dauphin', 'perroquet', 'trex'); ['suite', 'memo', 'intrus', 'sudoku'].forEach(g => Store.game(g).lvl = 6); q.park = [{ a: 'lion', x: .2, y: .75 }, { a: 'elephant', x: .45, y: .85 }, { a: 'vache', x: .33, y: .55 }, { e: '1f333', x: .1, y: .5 }, { e: '1f3f0', x: .6, y: .47 }, { a: 'dauphin', x: .72, y: .72 }]; home(); });

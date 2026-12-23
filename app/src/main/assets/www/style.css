@@ -1,8 +1,9 @@
 @font-face{font-family:Fredoka;src:url(font/fredoka-600.woff2);font-weight:600}
+@font-face{font-family:BalooAr;src:url(font/baloo-bhaijaan-700.woff2);font-weight:600}
 :root{--u:4px;--sl:0px;--sr:0px;--ink:#3a3563;--ease:cubic-bezier(.3,1.6,.5,1)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 html,body{width:100%;height:100%;overflow:hidden;background:#4cb8ff;overscroll-behavior:none}
-body{font:600 calc(var(--u)*4) Fredoka,sans-serif;color:var(--ink);touch-action:none}
+body{font:600 calc(var(--u)*4) Fredoka,BalooAr,sans-serif;color:var(--ink);touch-action:none}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;touch-action:manipulation}
 img.e{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
 #bg,#app,#fx{position:fixed;top:0;right:0;bottom:0;left:0;overflow:hidden}
@@ -250,3 +251,13 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:calc(var(
 .sheet{position:relative}
 .btn.x{position:absolute;right:calc(var(--u)*-3);top:calc(var(--u)*-4);width:calc(var(--u)*14);height:calc(var(--u)*14);border-radius:50%;background:linear-gradient(#ff8a8d,#ff5a5f);color:#fff;border:calc(var(--u)*1) solid #fff;box-shadow:0 calc(var(--u)*1) 0 #0003;z-index:2}
 .top{padding-right:calc(var(--u)*7)}.bottom{padding-right:calc(var(--u)*7)}
+/* Langues. Les plateaux de jeu restent de gauche à droite (nombres et calculs), seul le texte passe de droite à gauche. */
+.langs{display:flex;gap:calc(var(--u)*1.5);background:#ffffffb0;border-radius:99px;padding:calc(var(--u)*1)}
+.langs button{border-radius:99px;padding:calc(var(--u)*1.2) calc(var(--u)*3.5);min-height:calc(var(--u)*9);font-size:calc(var(--u)*4.2);line-height:1.3}.langs .on{background:#6b5bd6;color:#fff}
+.center>.langs{position:absolute;right:calc(var(--u)*6);bottom:calc(var(--u)*5);z-index:3}
+.parents .langs{background:#eceaf8}
+.ar .ask span,.ar .txt,.ar .sheet h2,.ar .parents h1,.ar .pbody section{direction:rtl;text-align:right}
+.ar .ask span,.ar .txt p,.ar .txt h2{line-height:1.6}.ar .ask{font-size:calc(var(--u)*4);padding-top:0;padding-bottom:0;max-width:calc(var(--u)*92)}
+.ar .txt h2{font-size:calc(var(--u)*7);padding-right:calc(var(--u)*9)}.ar .sheet.code h2{text-align:center}.ar th{text-align:right}
+.ar .title{line-height:1;font-size:calc(var(--u)*17)}.ar .tag{line-height:1.45;padding-top:0;padding-bottom:0}.ar .gcard b,.ar .big3 b{line-height:1.5}
+.ar .title span:before{white-space:nowrap}

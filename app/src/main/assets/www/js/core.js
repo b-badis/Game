@@ -1,5 +1,5 @@
 /* Outils communs : DOM, hasard, sauvegarde, effets, glisser-déposer. */
-const { ANIMALS, EXTRA, LEGEND, COLORS, MIXES, COUNT, FOODS, MEALS, HABITATS, CRIES, SORT, CATS, DECOR, VOICE } = DATA;
+const { ANIMALS, EXTRA, LEGEND, COLORS, MIXES, COUNT, FOODS, MEALS, HABITATS, CRIES, SORT, CATS, DECOR } = DATA;
 const $app = document.getElementById('app'), $bg = document.getElementById('bg'), $fx = document.getElementById('fx');
 // Anciennes versions du moteur web d'Android (avant 2020)
 if (!Element.prototype.replaceChildren) Element.prototype.replaceChildren = function (...n) { this.textContent = ''; this.append(...n); };
@@ -44,6 +44,14 @@ const Store = (() => {
     today() { const k = new Date().toDateString(); if (d.day.k !== k) d.day = { k, sec: 0, extra: 0 }; return d.day; }
   };
 })();
+
+// ---- Langue : L('texte français', 'texte arabe') ----
+const isAr = () => Store.d.lang === 'ar';
+const L = (fr, ar) => isAr() ? ar : fr;
+const voiceText = id => (isAr() ? DATA.AR.VOICE : DATA.VOICE)[id];
+const animalText = a => isAr() ? DATA.AR.ANIMALS[a] : ANIMALS[a].slice(1, 3);
+function setLang(l) { Store.d.lang = l; Store.save(); applyLang(); }
+function applyLang() { document.documentElement.lang = isAr() ? 'ar' : 'fr'; document.documentElement.classList.toggle('ar', isAr()); Snd.setLang(isAr() ? 'ar' : 'fr'); }
 
 // ---- Écrans ----
 let cleanup = null, backAction = null;

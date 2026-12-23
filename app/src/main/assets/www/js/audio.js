@@ -1,6 +1,6 @@
 /* Son : voix enregistrées, bruitages et musique synthétisés (Web Audio). */
 const Snd = (() => {
-  let ac, voice, sfx, music, musicOn = true, token = 0, cur = null;
+  let dir = 'voice/', ac, voice, sfx, music, musicOn = true, token = 0, cur = null;
   const cache = new Map();
 
   function init() {
@@ -20,7 +20,7 @@ const Snd = (() => {
   // ---- Voix ----
   function load(id) {
     if (cache.has(id)) { const p = cache.get(id); cache.delete(id); cache.set(id, p); return p; }
-    const url = id.startsWith('snd:') ? `snd/${id.slice(4)}.ogg` : `voice/${id}.ogg`;
+    const url = id.startsWith('snd:') ? `snd/${id.slice(4)}.ogg` : `${dir}${id}.ogg`;
     const p = fetch(url).then(r => { if (!r.ok) throw 0; return r.arrayBuffer(); })
       .then(b => new Promise((ok, ko) => ac.decodeAudioData(b, ok, ko)))
       .catch(() => { cache.delete(id); console.warn('son manquant', id); return null; });
@@ -51,6 +51,9 @@ const Snd = (() => {
     }
     cur = null; level(); return true;
   }
+
+  // Langue des voix : 'fr' ou 'ar'
+  function setLang(l) { stop(); dir = l === 'ar' ? 'voice/ar/' : 'voice/'; cache.clear(); }
 
   // ---- Bruitages ----
   function note(f, at, dur, { type = 'sine', vol = .5, to = f, out = sfx, att = .005 } = {}) {
@@ -105,5 +108,5 @@ const Snd = (() => {
       }
     }, 120);
   }
-  return { init, wake, pause, say, stop, play, setMusic, preload: id => { init(); load(id); }, get state() { return ac && ac.state; } };
+  return { init, wake, pause, say, stop, play, setMusic, setLang, preload: id => { init(); load(id); }, get state() { return ac && ac.state; } };
 })();

@@ -16,7 +16,7 @@ const { chromium } = require('playwright');
         const R = { stage: s.firstChild, i: 0, lock: true, ok() {}, bad() {}, miss() {} };
         for (let k = 0; k < 5; k++) {
           R.i = k; R.stage.replaceChildren(); const q = GAMES[id].make(R, L); count++;
-          q.say.concat(q.short || []).forEach(v => { if (!v.startsWith('snd:') && !VOICE[v]) out.add('voix inconnue ' + v); });
+          q.say.concat(q.short || []).forEach(v => { if (!v.startsWith('snd:') && (!DATA.VOICE[v] || !DATA.AR.VOICE[v])) out.add('voix inconnue ' + v); });
           const g = q.good(); if (!g && !['memo', 'simon'].includes(id)) out.add('pas de réponse ' + id);
           const top = R.stage.getBoundingClientRect().top - U * 2;
           for (const n of R.stage.querySelectorAll('.tile,.board,.card,.pad,.basket,.obj,.bwrap,.wag,.loco,.speaker,.eat')) {

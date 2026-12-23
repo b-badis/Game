@@ -1,12 +1,14 @@
 /* Écrans, déroulement des parties, récompenses, espace parents. */
 const WORLDS = {
-  logique: { name: 'Énigmes', a: '#b79bff', b: '#7a55f0', art: ['1f9e9', '1f4a1', '1f50d'], games: ['suite', 'intrus', 'memo', 'sudoku'] },
-  maths: { name: 'Nombres', a: '#ffc56e', b: '#f58a1f', art: ['1f9ee', '1f34e', '1f682'], games: ['compte', 'compare', 'calcul', 'train'] },
-  couleurs: { name: 'Couleurs', a: '#ff9fcf', b: '#ee4f9c', art: ['1f3a8', '1f388', '1f308'], games: ['ballons', 'melange', 'tri', 'simon'] },
-  animaux: { name: 'Animaux', a: '#8fe08a', b: '#2fae5f', art: ['1f981', '1f418', '1f992'], games: ['ombre', 'cri', 'repas', 'maison'] }
+  logique: { name: 'Énigmes', ar: 'الْأَلْغَاز', a: '#b79bff', b: '#7a55f0', art: ['1f9e9', '1f4a1', '1f50d'], games: ['suite', 'intrus', 'memo', 'sudoku'] },
+  maths: { name: 'Nombres', ar: 'الْأَرْقَام', a: '#ffc56e', b: '#f58a1f', art: ['1f9ee', '1f34e', '1f682'], games: ['compte', 'compare', 'calcul', 'train'] },
+  couleurs: { name: 'Couleurs', ar: 'الْأَلْوَان', a: '#ff9fcf', b: '#ee4f9c', art: ['1f3a8', '1f388', '1f308'], games: ['ballons', 'melange', 'tri', 'simon'] },
+  animaux: { name: 'Animaux', ar: 'الْحَيَوَانَات', a: '#8fe08a', b: '#2fae5f', art: ['1f981', '1f418', '1f992'], games: ['ombre', 'cri', 'repas', 'maison'] }
 };
 const NAMES = { suite: 'Les suites', intrus: "L'intrus", memo: 'Les paires', sudoku: 'La grille', compte: 'Compter', compare: 'Plus ou moins', calcul: 'Calculs', train: 'Le train',
   ballons: 'Les ballons', melange: 'Mélanges', tri: 'Ranger', simon: 'Mélodie', ombre: 'Les ombres', cri: 'Les cris', repas: 'Les repas', maison: 'Les maisons' };
+const NAMES_AR = { suite: 'مَا التَّالِي؟', intrus: 'الْمُخْتَلِف', memo: 'الْمُتَشَابِهَات', sudoku: 'الشَّبَكَة', compte: 'الْعَدّ', compare: 'أَكْثَر أَمْ أَقَلّ', calcul: 'الْحِسَاب', train: 'الْقِطَار', ballons: 'الْبَالُونَات', melange: 'مَزْجُ الْأَلْوَان', tri: 'التَّرْتِيب', simon: 'اللَّحْن', ombre: 'الظِّلَال', cri: 'الْأَصْوَات', repas: 'الطَّعَام', maison: 'الْبُيُوت' };
+const gameName = g => L(NAMES[g], NAMES_AR[g]), worldName = w => L(w.name, w.ar);
 const AVATARS = ['lion', 'panda', 'lapin', 'chat', 'tigre', 'grenouille', 'chien', 'koala', 'singe', 'souris', 'ours', 'manchot'];
 const LMAX = 10;
 const starsHtml = (n, of = 3) => range(1, of).map(i => img('2b50', i <= n ? '' : 'dim')).join('');
@@ -16,9 +18,16 @@ const animalsMax = Object.keys(ANIMALS).length;
 let greeted = false;
 
 // ---- Accueil / profils ----
+// En arabe les lettres sont liées : on colore par mot, jamais lettre par lettre
+const titleHtml = () => {
+  const sp = (t, i) => `<span data-c="${t}" style="--i:${i};--c:${CONF[i % 7]}">${t}</span>`;
+  return isAr() ? sp('سفاري', 2) + '<br>' + sp('الأذكياء', 0) : [...'Safari'].map(sp).join('') + '<br>' + [...'Malin'].map((c, i) => sp(c, i + 3)).join('');
+};
+const langHtml = () => `<div class="langs"><button data-l="fr" class="${isAr() ? '' : 'on'}">Français</button><button data-l="ar" class="${isAr() ? 'on' : ''}">العربية</button></div>`;
 function splash() {
-  const s = el(`<div class="center"><div class="title">${[...'Safari'].map((c, i) => `<span data-c="${c}" style="--i:${i};--c:${CONF[i % 7]}">${c}</span>`).join('')}<br>${[...'Malin'].map((c, i) => `<span data-c="${c}" style="--i:${i + 6};--c:${CONF[(i + 3) % 7]}">${c}</span>`).join('')}</div>
-    <div class="crew">${['1f418', '1f981', '1f98a', '1f43c', '1f992'].map((e, i) => img(e, 'c' + i)).join('')}</div>${btn('play', 'go huge', 'Jouer')}</div>`);
+  const s = el(`<div class="center"><div class="title">${titleHtml()}</div>
+    <div class="crew">${['1f418', '1f981', '1f98a', '1f43c', '1f992'].map((e, i) => img(e, 'c' + i)).join('')}</div>${btn('play', 'go huge', 'Jouer')}${langHtml()}</div>`);
+  s.querySelectorAll('[data-l]').forEach(b => tap(b, () => { setLang(b.dataset.l); greeted = false; splash(); Snd.say('title'); }));
   tap(s.querySelector('.btn'), () => { Store.d.profiles.length === 1 ? home() : Store.d.profiles.length ? profiles() : newProfile(); });
   show(s, { bg: 'home' });
 }
@@ -41,11 +50,11 @@ const gaugeHtml = () => { const p = Store.p, n = Store.need(); return `<div clas
 function home() {
   if (overtime()) return;
   const p = Store.p;
-  const s = el(`<div class="home"><div class="top"><button class="avatar mini">${img(face(p.av))}</button><span class="pill big">${img('2b50')}${p.stars}</span><span class="grow"></span><button class="btn soft" aria-label="Parents">${img('2699-fe0f')}<b>Parents</b></button></div>
-    <div class="isles"></div><div class="bottom"><button class="fox">${img('1f98a')}</button>${gaugeHtml()}<button class="big3 pk">${img('1f3de-fe0f')}<b>Parc</b></button><button class="big3 al">${img(face(p.owned[p.owned.length - 1]))}<b>${p.owned.length}/${animalsMax}</b></button></div></div>`);
+  const s = el(`<div class="home"><div class="top"><button class="avatar mini">${img(face(p.av))}</button><span class="pill big">${img('2b50')}${p.stars}</span><span class="grow"></span><button class="btn soft" aria-label="Parents">${img('2699-fe0f')}<b>${L('Parents', 'الْوَالِدَان')}</b></button></div>
+    <div class="isles"></div><div class="bottom"><button class="fox">${img('1f98a')}</button>${gaugeHtml()}<button class="big3 pk">${img('1f3de-fe0f')}<b>${L('Parc', 'الْحَدِيقَة')}</b></button><button class="big3 al">${img(face(p.owned[p.owned.length - 1]))}<b>${p.owned.length}/${animalsMax}</b></button></div></div>`);
   Object.keys(WORLDS).forEach((k, i) => {
     const w = WORLDS[k], n = w.games.reduce((t, g) => t + Store.game(g).lvl, 0), crown = w.games.every(g => Store.game(g).lvl >= 5);
-    const b = el(`<button class="island" style="--i:${i}"><div class="ia">${w.art.map((e, j) => img(e, 'a' + j)).join('')}${crown ? img('1f451', 'crown') : ''}</div>${Art.island(w.a, w.b)}<span class="tag" style="--b:${w.b}">${w.name}</span><span class="prog"><i style="width:${n / (4 * LMAX) * 100}%"></i></span></button>`);
+    const b = el(`<button class="island" style="--i:${i}"><div class="ia">${w.art.map((e, j) => img(e, 'a' + j)).join('')}${crown ? img('1f451', 'crown') : ''}</div>${Art.island(w.a, w.b)}<span class="tag" style="--b:${w.b}">${worldName(w)}</span><span class="prog"><i style="width:${n / (4 * LMAX) * 100}%"></i></span></button>`);
     s.querySelector('.isles').append(tap(b, () => world(k)));
   });
   tap(s.querySelector('.avatar'), profiles); tap(s.querySelector('.soft'), gate); tap(s.querySelector('.pk'), park); tap(s.querySelector('.al'), album);
@@ -58,7 +67,7 @@ function world(k) {
   const w = WORLDS[k], s = el(`<div class="world"><div class="top">${btn('home', '', 'Accueil')}<span class="grow"></span><span class="pill big">${img('2b50')}${Store.p.stars}</span></div><div class="cards"></div></div>`);
   w.games.forEach((g, i) => {
     const G = GAMES[g], st = Store.game(g);
-    const c = el(`<button class="gcard" style="--a:${w.a};--b:${w.b};animation-delay:${i * .08}s"><div class="ga ${G.row ? 'row' : 'n' + G.art.length}">${G.art.map((e, j) => img(e, 'g' + j + (G.sil ? ' sil' : ''))).join('')}${G.sil ? img(G.art[0], 'g9') : ''}</div><b>${NAMES[g]}</b><div class="lv">${range(1, LMAX).map(j => `<i class="${j < st.lvl ? 'on' : j === st.lvl ? 'cur' : ''}"></i>`).join('')}</div></button>`);
+    const c = el(`<button class="gcard" style="--a:${w.a};--b:${w.b};animation-delay:${i * .08}s"><div class="ga ${G.row ? 'row' : 'n' + G.art.length}">${G.art.map((e, j) => img(e, 'g' + j + (G.sil ? ' sil' : ''))).join('')}${G.sil ? img(G.art[0], 'g9') : ''}</div><b>${gameName(g)}</b><div class="lv">${range(1, LMAX).map(j => `<i class="${j < st.lvl ? 'on' : j === st.lvl ? 'cur' : ''}"></i>`).join('')}</div></button>`);
     s.querySelector('.cards').append(tap(c, () => play(g)));
   });
   tap(s.querySelector('.btn'), home); show(s, { bg: k, back: home }); Snd.say('w_' + k);
@@ -97,7 +106,7 @@ function play(id) {
   const arm = () => { clearTimeout(idle); if (!q.noIdle) idle = setTimeout(() => { if (R.dead || R.lock || document.hidden) return; if (idleN++ % 2) hint(); else { jump(fox); ask(); } arm(); }, 14000); };
   async function next() {
     R.stage.replaceChildren(); errs = 0; idleN = 0; q = GAMES[id].make(R, L); R.lock = false; arm();
-    s.querySelector('.ask span').textContent = VOICE[q.say[0]];
+    s.querySelector('.ask span').textContent = voiceText(q.say[0]);
     const same = prev === q.say[0] && R.i > 1; prev = q.say[0];
     const me = R.i; if (!same || q.always) await Snd.say(q.say); else if (q.short) await Snd.say(q.short); if (!R.dead && me === R.i && q.then) q.then();
   }
@@ -152,7 +161,7 @@ function album() {
   tap(s.querySelector('.btn'), home); show(s, { bg: 'animaux', back: home }); Snd.say('album');
 }
 function sheet(a) {
-  const m = el(`<div class="modal"><div class="sheet">${X}<div class="pic">${img(face(a))}</div><div class="txt"><h2>${ANIMALS[a][1]}</h2><p>${ANIMALS[a][2]}</p><button class="btn go">${Art.icon('speaker')}</button></div></div></div>`), say = () => { jump(m.querySelector('img')); Snd.say(['a_' + a, CRIES[a] ? 'snd:' + CRIES[a] : null, 'f_' + a]); };
+  const m = el(`<div class="modal"><div class="sheet">${X}<div class="pic">${img(face(a))}</div><div class="txt"><h2>${animalText(a)[0]}</h2><p>${animalText(a)[1]}</p><button class="btn go">${Art.icon('speaker')}</button></div></div></div>`), say = () => { jump(m.querySelector('img')); Snd.say(['a_' + a, CRIES[a] ? 'snd:' + CRIES[a] : null, 'f_' + a]); };
   const old = backAction, close = () => { m.remove(); backAction = old; Snd.stop(); }; backAction = close;
   m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.x')) close(); }); tap(m.querySelector('.btn'), say, true); $app.firstChild.append(m); say();
 }
@@ -190,7 +199,7 @@ function park() {
 // ---- Espace parents ----
 function gate(ok) {
   const a = 6 + rnd(4), b = 6 + rnd(4), then = typeof ok === 'function' ? ok : parents, old = backAction; let v = '';
-  const m = el(`<div class="modal"><div class="sheet code">${X}<h2>Espace parents</h2><p class="calcq">${a} × ${b} = <b>?</b></p><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button>${n}</button>`).join('')}</div></div></div>`), out = m.querySelector('.calcq b');
+  const m = el(`<div class="modal"><div class="sheet code">${X}<h2>${L('Espace parents', 'رُكْنُ الْوَالِدَيْن')}</h2><p class="calcq">${a} × ${b} = <b>?</b></p><div class="keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9, 0].map(n => `<button>${n}</button>`).join('')}</div></div></div>`), out = m.querySelector('.calcq b');
   const close = () => { m.remove(); backAction = old; }; backAction = close; m.addEventListener('click', ev => { if (ev.target === m || ev.target.closest('.x')) close(); });
   m.querySelectorAll('.keys button').forEach(k => tap(k, () => { v += k.textContent; out.textContent = v; if (v.length < 2) return; if (+v === a * b) { m.remove(); backAction = old; then(); } else { v = ''; out.textContent = '?'; Snd.play('bad'); } }));
   $app.firstChild.append(m); Snd.say('parents');
@@ -198,28 +207,29 @@ function gate(ok) {
 function parents() {
   const d = Store.d, t = Store.today(), s = el('<div class="parents"></div>');
   const draw = () => {
-    const p = Store.p; s.innerHTML = `<div class="top">${btn('home', '', 'Accueil')}<h1>Espace parents</h1></div><div class="pbody">
-      <section><h2>Réglages</h2><label>Musique de fond<button class="sw ${d.music ? 'on' : ''}" data-m></button></label>
-      <div class="opt"><span>Temps de jeu par jour</span><div class="seg">${[0, 10, 15, 20, 30, 45].map(m => `<button data-t="${m}" class="${d.limit === m ? 'on' : ''}">${m ? m + ' min' : 'Libre'}</button>`).join('')}</div></div>
-      <p>Temps joué aujourd'hui : <b>${Math.round(t.sec / 60)} min</b></p>
-      <h2>Joueurs</h2><div class="pl-row">${d.profiles.map((q, i) => `<button class="avatar mini ${i === d.cur ? 'on' : ''}" data-p="${i}">${img(face(q.av))}</button>`).join('')}</div>
-      <button class="danger" data-del>Supprimer ce joueur</button></section>
-      <section class="wide"><h2>Progression</h2><table><tr><th>Jeu</th><th>Niveau</th><th>Parties</th><th>Réussi du premier coup</th></tr>${Object.values(WORLDS).map(w => `<tr class="wr"><td colspan="4" style="color:${w.b}">${w.name}</td></tr>` + w.games.map(g => { const x = Store.game(g); return `<tr><td>${NAMES[g]}</td><td><div class="seg nv"><button data-g="${g}" data-v="-1">−</button><b>${x.lvl}</b><button data-g="${g}" data-v="1">+</button></div></td><td>${x.played}</td><td>${x.total ? Math.round(x.first / x.total * 100) + ' %' : '–'}</td></tr>`; }).join('')).join('')}</table>
-      <p class="cred">Fonctionne sans Internet, sans publicité et sans collecte de données.<br>Images : Fluent Emoji (Microsoft, MIT). Police : Fredoka (OFL). Cris : enregistrements Freesound (CC0 / CC-BY), voir CREDITS.md dans le projet.</p></section></div>`;
+    const p = Store.p; s.innerHTML = `<div class="top">${btn('home', '', 'Accueil')}<h1>${L('Espace parents', 'رُكْنُ الْوَالِدَيْن')}</h1></div><div class="pbody">
+      <section><h2>${L('Réglages', 'الإعدادات')}</h2><label>${L('Langue', 'اللغة')}${langHtml()}</label><label>${L('Musique de fond', 'الموسيقى')}<button class="sw ${d.music ? 'on' : ''}" data-m></button></label>
+      <div class="opt"><span>${L('Temps de jeu par jour', 'مدة اللعب في اليوم')}</span><div class="seg">${[0, 10, 15, 20, 30, 45].map(m => `<button data-t="${m}" class="${d.limit === m ? 'on' : ''}">${m ? m + L(' min', ' د') : L('Libre', 'حرّة')}</button>`).join('')}</div></div>
+      <p>${L("Temps joué aujourd'hui", 'مدة اللعب اليوم')} : <b>${Math.round(t.sec / 60)} ${L('min', 'د')}</b></p>
+      <h2>${L('Joueurs', 'اللاعبون')}</h2><div class="pl-row">${d.profiles.map((q, i) => `<button class="avatar mini ${i === d.cur ? 'on' : ''}" data-p="${i}">${img(face(q.av))}</button>`).join('')}</div>
+      <button class="danger" data-del>${L('Supprimer ce joueur', 'حذف هذا اللاعب')}</button></section>
+      <section class="wide"><h2>${L('Progression', 'التقدّم')}</h2><table><tr><th>${L('Jeu', 'اللعبة')}</th><th>${L('Niveau', 'المستوى')}</th><th>${L('Parties', 'المرات')}</th><th>${L('Réussi du premier coup', 'صحيح من أول مرة')}</th></tr>${Object.values(WORLDS).map(w => `<tr class="wr"><td colspan="4" style="color:${w.b}">${worldName(w)}</td></tr>` + w.games.map(g => { const x = Store.game(g); return `<tr><td>${gameName(g)}</td><td><div class="seg nv"><button data-g="${g}" data-v="-1">−</button><b>${x.lvl}</b><button data-g="${g}" data-v="1">+</button></div></td><td>${x.played}</td><td>${x.total ? Math.round(x.first / x.total * 100) + ' %' : '–'}</td></tr>`; }).join('')).join('')}</table>
+      <p class="cred">${L('Fonctionne sans Internet, sans publicité et sans collecte de données.', 'يعمل بدون إنترنت وبدون إعلانات وبدون جمع للبيانات.')}<br>Images : Fluent Emoji (Microsoft, MIT). Polices : Fredoka, Baloo Bhaijaan 2 (OFL). Cris : enregistrements Freesound (CC0 / CC-BY), voir CREDITS.md dans le projet.</p></section></div>`;
     const keep = f => ev => { const y = s.querySelector('.wide').scrollTop; f(ev); Store.save(); draw(); s.querySelector('.wide').scrollTop = y; };
     tap(s.querySelector('.btn'), () => Store.p ? home() : splash());
     tap(s.querySelector('[data-m]'), keep(() => { d.music = !d.music; Snd.setMusic(d.music); }));
+    s.querySelectorAll('[data-l]').forEach(b => tap(b, keep(() => setLang(b.dataset.l))));
     s.querySelectorAll('[data-t]').forEach(b => tap(b, keep(() => { d.limit = +b.dataset.t; t.extra = 0; })));
     s.querySelectorAll('[data-p]').forEach(b => tap(b, keep(() => { d.cur = +b.dataset.p; })));
     s.querySelectorAll('[data-g]').forEach(b => tap(b, keep(() => { const g = Store.game(b.dataset.g); g.lvl = clamp(g.lvl + +b.dataset.v, 1, LMAX); })));
-    const del = s.querySelector('[data-del]'); tap(del, () => { if (!del.dataset.ok) { del.dataset.ok = 1; del.textContent = 'Toucher encore pour tout effacer'; return; } d.profiles.splice(d.cur, 1); d.cur = 0; Store.save(); d.profiles.length ? draw() : splash(); });
+    const del = s.querySelector('[data-del]'); tap(del, () => { if (!del.dataset.ok) { del.dataset.ok = 1; del.textContent = L('Toucher encore pour tout effacer', 'اضغط مرة أخرى للحذف'); return; } d.profiles.splice(d.cur, 1); d.cur = 0; Store.save(); d.profiles.length ? draw() : splash(); });
   };
   draw(); show(s, { bg: 'home', back: home });
 }
 // Limite de temps quotidienne : vérifiée entre deux activités, jamais au milieu d'une partie
 function overtime() {
   const t = Store.today(), l = Store.d.limit; if (!l || t.sec < (l + t.extra) * 60) return false;
-  const s = el(`<div class="center sleepy">${img('1f98a')}<button class="btn soft corner" aria-label="Parents">${img('2699-fe0f')}<b>Parents</b></button></div>`);
+  const s = el(`<div class="center sleepy">${img('1f98a')}<button class="btn soft corner" aria-label="Parents">${img('2699-fe0f')}<b>${L('Parents', 'الْوَالِدَان')}</b></button></div>`);
   tap(s.querySelector('.btn'), () => gate(() => { t.extra = Math.ceil(t.sec / 60) - l + 10; Store.save(); home(); }));
   show(s, { bg: 'nuit', back: () => 'exit' }); Snd.say('pause'); return true;
 }
@@ -231,5 +241,6 @@ window.onAndroidPause = () => { Store.save(); Snd.pause(); };
 window.onAndroidResume = () => { if (Snd.state) Snd.wake(); };
 document.addEventListener('visibilitychange', () => document.hidden ? window.onAndroidPause() : window.onAndroidResume());
 document.addEventListener('contextmenu', e => e.preventDefault());
-Snd.setMusic(Store.d.music);
+Snd.setMusic(Store.d.music); if (!Store.d.lang) Store.d.lang = /^ar/i.test(navigator.language) ? 'ar' : 'fr';
+applyLang();
 splash();

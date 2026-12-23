@@ -8,7 +8,7 @@ const [dir, w = 800, h = 360, lvl = 1] = process.argv.slice(2);
   const one = async id => {
     const c = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: true }), p = await c.newPage(); const errs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => /manquant/.test(m.text()) && errs.push(m.text()));
-    await p.goto('http://localhost:8123/');
+    await p.goto('http://localhost:8123/'); if (process.env.LANGUE === 'ar') await p.evaluate(() => setLang('ar'));
     await p.evaluate(([id, lvl]) => {
       Store.add('lion'); Store.game(id).lvl = +lvl; Snd.say = () => wait(60); greeted = true;
       const mk = GAMES[id].make; GAMES[id].make = (R, L) => { window.R = R; window.S = []; return window.Q = mk(R, L); };
