@@ -27,9 +27,19 @@ def dist(a, b):  # « ? » = lettre rare que le décodeur ne sait pas afficher :
         p = q
     return p[-1]
 sim = lambda a, b: 1 - dist(a, b) / max(1, len(a))
+def spoken(t):  # Écritures équivalentes à faire lire : la voix ajoute parfois une voyelle après une consonne finale doublée
+    P = r'(?=[!؟.،]|$)'; o = [t, re.sub('ّ' + P, '', t), re.sub('ّ?' + P, 'ْ', t), re.sub('[!؟.]$', '', t) + '،', re.sub('[!؟.]$', '.', t)]
+    o += [re.sub('ّ' + P, '', t).replace('الْآن', 'اَلْأٰن').replace('ًا', 'اً'), re.sub('([^ا])' + P, r'\1ُ', re.sub('ّ' + P, 'ّ', t))]
+    return list(dict.fromkeys(o))
 def hear(x, sr):
     s = rec.create_stream(); s.accept_waveform(sr, np.concatenate([np.zeros(sr // 4, 'f'), x, np.zeros(sr // 2, 'f')])); rec.decode_stream(s)
     return ''.join(t if t else '?' for t in s.result.tokens)
+def score(t, x, sr):  # Deux écoutes (son d'origine, puis son réduit à 16 kHz) : on garde la moins bonne note
+    h = hear(x, sr); c = sim(norm(t), norm(h))
+    if c > .97:
+        n = int(len(x) * 16000 / sr); h2 = hear(np.interp(np.arange(n) * sr / 16000, np.arange(len(x)), np.convolve(x, np.ones(3) / 3, 'same')).astype('f'), 16000); c2 = sim(norm(t), norm(h2))
+        if c2 < c: return h2, c2
+    return h, c
 def vowels(t):
     M = {'َ': 'a', 'ً': 'a', 'ٰ': 'a', 'ُ': 'u', 'ٌ': 'u', 'ِ': 'i', 'ٍ': 'i'}; o = []
     for w in re.split(r'[^\u0621-\u0670]+', t):
@@ -52,13 +62,18 @@ for k in ids[part::parts]:
     out = f'{W}/voice/ar/{k}.ogg'; t = V[k]
     if os.path.exists(out) and not only: continue
     best = None
-    for speed, steps in ((.92, 10), (.86, 10), (1.0, 12), (.8, 12), (.92, 16)) + (((.75, 12), (1.05, 16), (.86, 20), (.96, 8)) if only else ()):
+    P = ((.92, 10), (.86, 10), (1.0, 12), (.8, 12), (.92, 16))
+    for u, speed, steps in [(u, *q) for q in ((.9, 14), (.8, 12), (1.0, 16)) for u in spoken(t)] if only else [(t, *q) for q in P]:
         g = so.GenerationConfig(); g.sid, g.speed, g.num_steps, g.extra = 1, speed, steps, {'lang': 'ar'}
-        x, sr = clean(tts.generate(t, g)); h = hear(x, sr); c = sim(norm(t), norm(h)); sf.write(tmp, x, sr)
+        x, sr = clean(tts.generate(u, g)); h, c = score(t, x, sr); sf.write(tmp, x, sr)
         ph = phones(tmp); e = vowels(t); v = sim(e, heard_vowels(ph)); s = 2 * c + v
         if not best or s > best[0]: best = (s, c, v, h, ph, x, sr)
         if c > .97 and v >= .7: break
     s, c, v, h, ph, x, sr = best
+    if only and os.path.exists(out):  # ne remplace l'ancienne prise que si la nouvelle est mieux notée
+        subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', out, '-ar', str(sr), '-ac', '1', tmp], check=True); y = sf.read(tmp, dtype='float32')[0]
+        (h0, c0), ph0 = score(t, y, sr), phones(tmp); v0 = sim(vowels(t), heard_vowels(ph0))
+        if 2 * c0 + v0 >= s: print(f'{c0:.2f}|{v0:.2f}|{k}|{t}|{h0}|{ph0}|gardée', flush=True); continue
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-c:a', 'libopus', '-b:a', '40k', out], input=x.tobytes(), check=True)
     print(f'{c:.2f}|{v:.2f}|{k}|{t}|{h}|{ph}', flush=True)
 print('fin', flush=True)
