@@ -340,5 +340,6 @@
   });
   for (const [a, b] of [[2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [3, 4]]) V[`q_t_${a}_${b}`] = `Où y a-t-il ${NUM[a]} paquets de ${NUM[b]} ?`;
 
+  V.q_h_hibou = 'Où habite le petit hibou ?'; // « le hibou » seul s'entend « l'ibou »
   root.DATA = { ANIMALS, EXTRA, LEGEND, COLORS, MIXES, TRIPLES, NEAR, COUNT, FOODS, MEALS, HABITATS, HNEAR, CRIES, SORT, CATS, KIN, DECOR, NUM, VOICE: V };
 })(globalThis);

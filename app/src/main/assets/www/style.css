@@ -318,3 +318,4 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:calc(var(
 .col2.dix .tens>div>i{width:calc(var(--u)*3.7);height:calc(var(--u)*3.7)}.col2.dix .tens{gap:calc(var(--u)*.7)}
 .c6 .gcard{font-size:calc(var(--u)*3.15)}
 .end{transform:scale(.88)}
+html.ar .ask span{font-size:.92em;line-height:1.25}
