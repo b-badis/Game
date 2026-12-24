@@ -10,7 +10,6 @@ const NAMES = { suite: 'Les suites', intrus: "L'intrus", memo: 'Les paires', sud
 const NAMES_AR = { suite: 'مَا التَّالِي؟', intrus: 'الْمُخْتَلِف', memo: 'الْمُتَشَابِهَات', sudoku: 'الشَّبَكَة', compte: 'الْعَدّ', compare: 'أَكْثَر أَمْ أَقَلّ', calcul: 'الْحِسَاب', train: 'الْقِطَار', ballons: 'الْبَالُونَات', melange: 'مَزْجُ الْأَلْوَان', tri: 'التَّرْتِيب', simon: 'اللَّحْن', ombre: 'الظِّلَال', cri: 'الْأَصْوَات', repas: 'الطَّعَام', maison: 'الْبُيُوت' };
 const gameName = g => L(NAMES[g], NAMES_AR[g]), worldName = w => L(w.name, w.ar);
 const AVATARS = ['lion', 'panda', 'lapin', 'chat', 'tigre', 'grenouille', 'chien', 'koala', 'singe', 'souris', 'ours', 'manchot'];
-const LMAX = 10;
 const starsHtml = (n, of = 3) => range(1, of).map(i => img('2b50', i <= n ? '' : 'dim')).join('');
 const btn = (ic, cls = '', label = '') => `<button class="btn ${cls}" aria-label="${label}">${Art.icon(ic)}</button>`;
 const X = `<button class="btn x" aria-label="Fermer">${Art.icon('close')}</button>`;
@@ -67,7 +66,7 @@ function world(k) {
   const w = WORLDS[k], s = el(`<div class="world"><div class="top">${btn('home', '', 'Accueil')}<span class="grow"></span><span class="pill big">${img('2b50')}${Store.p.stars}</span></div><div class="cards"></div></div>`);
   w.games.forEach((g, i) => {
     const G = GAMES[g], st = Store.game(g);
-    const c = el(`<button class="gcard" style="--a:${w.a};--b:${w.b};animation-delay:${i * .08}s"><div class="ga ${G.row ? 'row' : 'n' + G.art.length}">${G.art.map((e, j) => img(e, 'g' + j + (G.sil ? ' sil' : ''))).join('')}${G.sil ? img(G.art[0], 'g9') : ''}</div><b>${gameName(g)}</b><div class="lv">${range(1, LMAX).map(j => `<i class="${j < st.lvl ? 'on' : j === st.lvl ? 'cur' : ''}"></i>`).join('')}</div></button>`);
+    const c = el(`<button class="gcard" style="--a:${w.a};--b:${w.b};animation-delay:${i * .08}s"><div class="ga ${G.row ? 'row' : 'n' + G.art.length}">${G.art.map((e, j) => img(e, 'g' + j + (G.sil ? ' sil' : ''))).join('')}${G.sil ? img(G.art[0], 'g9') : ''}</div><b>${gameName(g)}</b><div class="lv"><span><i style="width:${(st.lvl - 1) / (LMAX - 1) * 100}%"></i></span><em>${st.lvl}</em></div></button>`);
     s.querySelector('.cards').append(tap(c, () => play(g)));
   });
   tap(s.querySelector('.btn'), home); show(s, { bg: k, back: home }); Snd.say('w_' + k);
@@ -77,10 +76,10 @@ function world(k) {
 function play(id) {
   if (overtime()) return;
   const G = GAMES[id], st = Store.game(id), L = st.lvl, total = G.rounds ? G.rounds(L) : 5;
-  const s = el(`<div class="game"><div class="top">${btn('back', '', 'Retour')}<div class="dots">${range(1, total).map(() => `<i>${img('2b50')}</i>`).join('')}</div><button class="ask">${Art.icon('speaker')}<span></span></button></div><div class="stage"></div><button class="fox">${img('1f98a')}</button></div>`);
+  const s = el(`<div class="game"><div class="top">${btn('back', '', 'Retour')}<div class="dots">${range(1, total).map(() => `<i>${img('2b50')}</i>`).join('')}</div><span class="lvb">${st.lvl}</span><button class="ask">${Art.icon('speaker')}<span></span></button></div><div class="stage"></div><button class="fox">${img('1f98a')}</button></div>`);
   const fox = s.querySelector('.fox'), dots = s.querySelector('.dots').children; let q, errs = 0, wrong = 0, first = 0, idle, idleN = 0, prev, praise = shuffle(range(1, 8));
   const R = {
-    stage: s.querySelector('.stage'), i: 0, lock: true, dead: false,
+    stage: s.querySelector('.stage'), st, i: 0, lock: true, dead: false,
     async ok(node, after) {
       if (R.lock) return; R.lock = true; clearTimeout(idle); pointAt(null);
       if (!errs) first++;
@@ -106,8 +105,8 @@ function play(id) {
   const arm = () => { clearTimeout(idle); if (!q.noIdle) idle = setTimeout(() => { if (R.dead || R.lock || document.hidden) return; if (idleN++ % 2) hint(); else { jump(fox); ask(); } arm(); }, 14000); };
   async function next() {
     R.stage.replaceChildren(); errs = 0; idleN = 0; q = GAMES[id].make(R, L); R.lock = false; arm();
-    s.querySelector('.ask span').textContent = voiceText(q.say[0]);
-    const same = prev === q.say[0] && R.i > 1; prev = q.say[0];
+    s.querySelector('.ask span').textContent = (q.text || voiceText(q.say[0])).replace(/ ([!?])/g, '\u00a0$1');
+    const key = q.text || q.say[0], same = prev === key && R.i > 1 && !q.text; prev = key;
     const me = R.i; if (!same || q.always) await Snd.say(q.say); else if (q.short) await Snd.say(q.short); if (!R.dead && me === R.i && q.then) q.then();
   }
   R.stage.addEventListener('pointerdown', () => { if (!R.lock) { idleN = 0; pointAt(null); arm(); } });
@@ -123,7 +122,7 @@ async function finish(id, G, st, first, wrong, total) {
   const before = p.gauge, need = Store.need(); p.stars += stars; p.gauge += stars; let prize = null;
   if (p.gauge >= need) { p.gauge -= need; prize = draw(); if (prize) p.owned.push(prize); }
   Store.save();
-  const s = el(`<div class="center end"><div class="three">${range(0, 2).map(i => `<span class="slot s${i}">${img('2b50', 'dim')}</span>`).join('')}</div><div class="eg"><div class="fox2">${img('1f98a')}</div><div class="gauge"><div class="bar"><i style="width:${before / need * 100}%"></i>${range(1, need).map(i => img('2b50', i <= before ? '' : 'dim')).join('')}</div>${img('1f381', 'gift')}</div></div><div class="acts hid">${btn('home', '', 'Accueil')}${btn('play', 'go', 'Rejouer')}</div></div>`);
+  const s = el(`<div class="center end"><div class="three">${range(0, 2).map(i => `<span class="slot s${i}">${img('2b50', 'dim')}</span>`).join('')}</div><div class="eg"><div class="fox2">${img('1f98a')}</div><div class="gauge"><div class="bar"><i style="width:${before / need * 100}%"></i>${range(1, need).map(i => img('2b50', i <= before ? '' : 'dim')).join('')}</div>${img('1f381', 'gift')}</div></div><div class="lvup">${up ? `<b>${st.lvl - 1}</b><i></i>` : ''}<b class="now">${st.lvl}</b></div><div class="acts hid">${btn('home', '', 'Accueil')}${btn('play', 'go', 'Rejouer')}</div></div>`);
   let dead = false; show(s, { bg: G.w, back: () => world(G.w), onLeave: () => { dead = true; } });
   Snd.play('win'); rain(); await wait(500);
   for (let i = 0; i < stars; i++) { if (dead) return; const x = s.querySelector('.s' + i); x.innerHTML = img('2b50', 'got'); Snd.play('star', i); burst(x, 14, 20); await wait(420); }

@@ -11,7 +11,7 @@ const { chromium } = require('playwright');
     const out = await p.evaluate(async () => {
       Store.add('lion'); Snd.say = () => Promise.resolve(true); const out = new Set(); let count = 0;
       document.head.append(el('<style>*{animation:none!important;transition:none!important}</style>'));
-      for (const id in GAMES) for (let L = 1; L <= 10; L++) {
+      for (const id in GAMES) for (let L = 1; L <= LMAX; L++) {
         const s = el('<div class="game"><div class="stage"></div><button class="fox"></button></div>'); show(s, { bg: GAMES[id].w });
         const R = { stage: s.firstChild, i: 0, lock: true, ok() {}, bad() {}, miss() {} };
         for (let k = 0; k < 5; k++) {

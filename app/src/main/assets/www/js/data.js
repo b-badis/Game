@@ -79,12 +79,27 @@
     blanc: ['blanc', '#ffffff', '#cfd9e8', 'blancs'],
     noir: ['noir', '#4a4f5e', '#1d2029', 'noirs'],
     gris: ['gris', '#b4bccb', '#7d8799', 'gris'],
-    bleuclair: ['bleu clair', '#a5e0ff', '#63bdf0', 'bleu clair']
+    bleuclair: ['bleu clair', '#a5e0ff', '#63bdf0', 'bleu clair'],
+    vertclair: ['vert clair', '#c0f5a0', '#8fdc6a', 'vert clair'],
+    mauve: ['mauve', '#dcc4ff', '#b996f2', 'mauves'],
+    beige: ['beige', '#ecd3ac', '#d0b080', 'beiges'],
+    bleufonce: ['bleu foncé', '#26479c', '#13296b', 'bleu foncé'],
+    vertfonce: ['vert foncé', '#1f6b3c', '#0f4424', 'vert foncé'],
+    bordeaux: ['bordeaux', '#94213f', '#621029', 'bordeaux'],
+    turquoise: ['turquoise', '#2ed3c6', '#129c93', 'turquoise'],
+    orangeclair: ['orange clair', '#ffc09a', '#f29b6c', 'orange clair']
   };
+  // Du plus simple au plus difficile
   const MIXES = [
     ['rouge', 'jaune', 'orange'], ['bleu', 'jaune', 'vert'], ['rouge', 'bleu', 'violet'],
-    ['rouge', 'blanc', 'rose'], ['noir', 'blanc', 'gris'], ['bleu', 'blanc', 'bleuclair']
+    ['rouge', 'blanc', 'rose'], ['bleu', 'blanc', 'bleuclair'], ['noir', 'blanc', 'gris'],
+    ['vert', 'blanc', 'vertclair'], ['violet', 'blanc', 'mauve'], ['marron', 'blanc', 'beige'],
+    ['bleu', 'noir', 'bleufonce'], ['vert', 'noir', 'vertfonce'], ['rouge', 'noir', 'bordeaux'],
+    ['bleu', 'vert', 'turquoise'], ['rouge', 'vert', 'marron'], ['orange', 'blanc', 'orangeclair']
   ];
+  const TRIPLES = [['rouge', 'bleu', 'blanc', 'mauve'], ['bleu', 'jaune', 'blanc', 'vertclair'], ['rouge', 'jaune', 'blanc', 'orangeclair'], ['bleu', 'jaune', 'noir', 'vertfonce'], ['rouge', 'vert', 'blanc', 'beige']];
+  // Teintes trop proches pour être proposées ensemble
+  const NEAR = [['beige', 'orangeclair'], ['turquoise', 'bleuclair'], ['marron', 'bordeaux'], ['noir', 'bleufonce'], ['mauve', 'rose'], ['vertfonce', 'noir'], ['orange', 'orangeclair'], ['bordeaux', 'violet'], ['vertclair', 'turquoise'], ['vertclair', 'vert'], ['mauve', 'violet'], ['gris', 'bleuclair']];
 
   // Objets à compter : id: [emoji, « de … » au pluriel]
   const COUNT = {
@@ -111,7 +126,10 @@
     chat: ['poisson', 'viande fromage os'], lion: ['viande', 'os poisson'],
     koala: ['feuilles', 'herbe bambou'], herisson: ['ver', 'viande poisson'], phoque: ['poisson', 'viande ver'],
     mouton: ['herbe', 'mais feuilles carotte bambou'], souris: ['fromage', 'mais noisette carotte ver'],
-    manchot: ['poisson', 'viande ver']
+    manchot: ['poisson', 'viande ver'], cheval: ['herbe', 'carotte mais feuilles'], girafe: ['feuilles', 'herbe'],
+    elephant: ['feuilles', 'herbe banane mais bambou carotte'], crocodile: ['viande', 'poisson os'], requin: ['poisson', 'viande'],
+    cochon: ['mais', 'carotte noisette ver fromage herbe feuilles banane'], tortue: ['feuilles', 'herbe carotte ver'], dauphin: ['poisson', 'viande'],
+    loup: ['viande', 'os poisson'], tigre: ['viande', 'os poisson'], canard: ['mais', 'herbe ver feuilles poisson'], perroquet: ['noisette', 'mais banane feuilles carotte']
   };
 
   const HABITATS = {
@@ -119,8 +137,13 @@
     mer: ['Dans la mer !', 'poisson dauphin baleine requin pieuvre'],
     savane: ['Dans la savane !', 'lion girafe zebre elephant rhinoceros'],
     banquise: ['Sur la banquise !', 'manchot ourspolaire'],
-    foret: ['Dans la forêt !', 'ecureuil renard loup ours hibou cerf herisson']
+    foret: ['Dans la forêt !', 'ecureuil renard loup ours hibou cerf herisson'],
+    jungle: ['Dans la jungle !', 'singe gorille paresseux perroquet'],
+    mare: ['Dans la mare !', 'grenouille canard']
   };
+
+  // Lieux qu'on ne propose pas ensemble (réponse discutable)
+  const HNEAR = { jungle: 'savane foret', savane: 'jungle', foret: 'jungle', mare: 'ferme mer foret', ferme: 'mare', mer: 'mare banquise', banquise: 'mer' };
 
   // Vrais cris enregistrés
   const CRIES = {
@@ -135,7 +158,9 @@
     bleu: ['1f499', '1f41f', '1f9e2', '1f456', '1f433', '1f48e'],
     vert: ['1f966', '1f340', '1f438', '1f952', '1f49a', '1f422'],
     orange: ['1f955', '1f34a', '1f3c0', '1f9e1', '1f383'],
-    violet: ['1f346', '1f347', '1f49c', '1f9e4']
+    violet: ['1f346', '1f347', '1f49c', '1f9e4'],
+    rose: ['1f338', '1f437', '1f380', '1f9a9'],
+    marron: ['1f43b', '1f36b', '1f330', '1f954']
   };
 
   const CATS = {
@@ -145,12 +170,21 @@
     habits: ['1f455', '1f456', '1f457', '1f9e6', '1f9e2', '1f45f', '1f9e4'],
     musique: ['1f3b8', '1f941', '1f3ba', '1f3b9']
   };
+  // Familles voisines, pour les niveaux difficiles de « l'intrus »
+  const KIN = [
+    { oiseaux: ['1f986', '1f414', '1f985', '1f99c', '1f989', '1f9a9', '1f99a'], mer: ['1f420', '1f42c', '1f433', '1f988', '1f419', '1f980'], insectes: ['1f41d', '1f41e', '1f98b', '1f41c'], ferme: ['1f42e', '1f437', '1f434', '1f411', '1f410'] },
+    { fruits: ['1f34e', '1f34c', '1f353', '1f347', '1f34a', '1f34d', '1f350'], legumes: ['1f955', '1f966', '1f33d', '1f346', '1f952', '1f954', '1f9c5'], sucre: ['1f370', '1f36d', '1f36c', '1f369', '1f36b', '1f366'] },
+    { route: ['1f697', '1f68c', '1f692', '1f69c', '1f6b2'], sport: ['26bd', '1f3c0', '1f3be', '1f3c8', '1f3d0'], habits: ['1f455', '1f456', '1f457', '1f9e6', '1f9e2'], maison: ['1f6cf-fe0f', '1fa91', '1f6cb-fe0f', '1f6c1', '1f4a1'] }
+  ];
 
   const DECOR = ['1f333', '1f332', '1f334', '1f33b', '1f337', '1f344', '1f3e1', '1f3f0', '26fa', '1f308', '1f388', '1f966', '26bd', '1f682'];
 
   const NUM = ['zéro', 'un', 'deux', 'trois', 'quatre', 'cinq', 'six', 'sept', 'huit', 'neuf', 'dix', 'onze', 'douze',
     'treize', 'quatorze', 'quinze', 'seize', 'dix-sept', 'dix-huit', 'dix-neuf', 'vingt', 'vingt et un', 'vingt-deux',
     'vingt-trois', 'vingt-quatre', 'vingt-cinq', 'vingt-six', 'vingt-sept', 'vingt-huit', 'vingt-neuf', 'trente'];
+  const DIZ = { 30: 'trente', 40: 'quarante' };
+  for (let i = 31; i < 50; i++) { const d = i - i % 10; NUM[i] = i % 10 ? DIZ[d] + (i % 10 === 1 ? ' et un' : '-' + NUM[i % 10]) : DIZ[d]; }
+  Object.assign(NUM, { 50: 'cinquante', 60: 'soixante', 70: 'soixante-dix', 80: 'quatre-vingts', 90: 'quatre-vingt-dix', 100: 'cent' });
 
   const cap = s => s[0].toUpperCase() + s.slice(1);
   const low = s => s[0].toLowerCase() + s.slice(1);
@@ -175,7 +209,14 @@
     q_train: 'Quel nombre manque dans le train ?',
     q_tri: 'Range chaque objet dans le panier de sa couleur !',
     q_simon: 'Regarde bien, et refais la même chose !', simon_go: 'À toi !',
-    q_ombre: 'À qui est cette ombre ?', q_ombre2: 'Trouve son ombre !',
+    q_ombre: 'À qui appartient cette ombre ?', q_ombre2: "Où est l'ombre de cet animal ?", q_cache: 'Qui se cache ici ?',
+    q_memo2: 'Retrouve chaque animal et son image noire !', q_memo3: 'Retrouve chaque nombre et ses points !',
+    q_autant: 'Où y en a-t-il autant ?', q_ordre: 'Touche les nombres, du plus petit au plus grand !', q_ordre2: 'Touche les nombres, du plus grand au plus petit !',
+    x_plus: 'Plus.', x_moins: 'Moins.', x_fait: 'Ça fait combien ?', x_reste: 'Il en reste combien ?', q_ajoute: 'Combien faut-il ajouter ?', q_trains: 'Quels nombres manquent dans le train ?',
+    q_melm: 'Quelle couleur faut-il ajouter ?', q_clair: 'Touche les couleurs, de la plus claire à la plus foncée !', q_tripl: 'On mélange ces trois couleurs. Ça donne quelle couleur ?',
+    q_famille: 'Range chaque image avec sa famille !', q_simonr: 'Regarde bien, puis refais tout en commençant par la fin !',
+    q_crio: "Écoute bien, puis touche les animaux dans l'ordre !", q_crin: "Écoute bien ! Quel animal n'a rien dit ?",
+    q_servir: 'Donne à chaque animal son repas !', q_rentre: 'Ramène chaque animal dans sa maison !',
     q_cri: 'Écoute bien ! Quel animal fait ce bruit ?',
     ok1: 'Bravo !', ok2: 'Super !', ok3: 'Génial !', ok4: 'Oui, bien joué !', ok5: 'Magnifique !', ok6: 'Tu as trouvé !', ok7: 'Fantastique !', ok8: 'Excellent !',
     no1: 'Essaie encore une fois !', no2: 'Presque ! Regarde bien.', no3: "Ce n'est pas tout à fait ça. Tu vas y arriver !", no4: 'Oh, ce n\'est pas ça. Cherche encore !',
@@ -191,29 +232,35 @@
     pause: "C'est l'heure de faire une pause. À très bientôt !",
     all: 'Incroyable ! Tu as trouvé tous les animaux !'
   };
-  NUM.forEach((n, i) => { V['n' + i] = cap(n) + '.'; });
+  NUM.forEach((n, i) => { V['n' + i] = cap(n) + '.'; if (i > 1 && i < 13) V['q_g_' + i] = `Où y en a-t-il ${n} ?`; });
   for (const k in ANIMALS) { V['a_' + k] = ANIMALS[k][1] + ' !'; V['f_' + k] = ANIMALS[k][2]; }
   for (const k in EXTRA) V['a_' + k] = EXTRA[k][1] + ' !';
   for (const k in COUNT) V['q_c_' + k] = 'Combien y a-t-il ' + COUNT[k][1] + ' ?';
-  for (const k of ['rouge', 'bleu', 'jaune', 'vert', 'orange', 'violet', 'rose', 'marron']) V['q_b_' + k] = 'Touche tous les ballons ' + COLORS[k][3] + ' !';
+  for (const k of ['rouge', 'bleu', 'jaune', 'vert', 'orange', 'violet', 'rose', 'marron', 'bleuclair', 'bleufonce', 'vertclair', 'vertfonce']) {
+    V['q_b_' + k] = 'Touche tous les ballons ' + COLORS[k][3] + ' !'; if (/(clair|fonce)$/.test(k)) continue;
+    V['q_x_' + k] = `Touche tous les ballons, mais pas les ${COLORS[k][3]} !`; V['q_e_' + k] = `Et aussi les ${COLORS[k][3]} !`;
+  }
   for (const k in COLORS) V['c_' + k] = "Ça, c'est " + COLORS[k][0] + ' !';
   MIXES.forEach(([a, b, c]) => {
     const A = COLORS[a][0], B = COLORS[b][0], C = COLORS[c][0];
-    V[`q_m_${c}`] = `Si on mélange du ${A} et du ${B}, ça donne quelle couleur ?`;
+    V[`q_m_${c}`] = `Si on mélange ${A === 'orange' ? "de l'" : 'du '}${A} et du ${B}, ça donne quelle couleur ?`;
     V[`r_m_${c}`] = `Du ${A} et du ${B}, ça donne du ${C} !`;
-    V[`q_f_${c}`] = `Comment fait-on ${c === 'orange' ? "de l'" : 'du '}${C} ?`;
-    if (c === 'orange') V.r_m_orange = `Du ${A} et du ${B}, ça donne de l'orange !`;
+    V[`q_f_${c}`] = `Comment fait-on ${/^orange/.test(c) ? "de l'" : 'du '}${C} ?`;
+    V[`q_v_${c}`] = `Choisis deux couleurs pour faire ${/^orange/.test(c) ? "de l'" : 'du '}${C} !`;
+    if (/^orange/.test(c)) V['r_m_' + c] = `${A === 'orange' ? "De l'" : 'Du '}${A} et du ${B}, ça donne de l'${C} !`;
   });
   for (const k in MEALS) {
     V['q_r_' + k] = `Que mange ${low(ANIMALS[k][1])} ?`;
     V['r_r_' + k] = `${ANIMALS[k][1]} mange ${FOODS[MEALS[k][0]][1]} !`;
   }
+  for (const f in FOODS) if (Object.keys(MEALS).some(a => MEALS[a][0] === f)) V['q_q_' + f] = `Qui mange ${FOODS[f][1]} ?`;
   for (const h in HABITATS) {
+    const lieu = low(HABITATS[h][0]).replace(' !', ''); V['q_w_' + h] = `Qui habite ${lieu} ?`; V['q_wn_' + h] = `Qui n'habite pas ${lieu} ?`;
     V['h_' + h] = HABITATS[h][0];
     HABITATS[h][1].split(' ').forEach(a => { V['q_h_' + a] = `Où habite ${low(ANIMALS[a][1])} ?`; });
   }
   for (let a = 1; a <= 9; a++) for (let b = 1; a + b <= 10; b++) V[`q_p_${a}_${b}`] = `${cap(NUM[a])} plus ${NUM[b]}, ça fait combien ?`;
   for (let a = 2; a <= 10; a++) for (let b = 1; b < a; b++) V[`q_s_${a}_${b}`] = `${cap(NUM[a])} moins ${NUM[b]}, il en reste combien ?`;
 
-  root.DATA = { ANIMALS, EXTRA, LEGEND, COLORS, MIXES, COUNT, FOODS, MEALS, HABITATS, CRIES, SORT, CATS, DECOR, NUM, VOICE: V };
+  root.DATA = { ANIMALS, EXTRA, LEGEND, COLORS, MIXES, TRIPLES, NEAR, COUNT, FOODS, MEALS, HABITATS, HNEAR, CRIES, SORT, CATS, KIN, DECOR, NUM, VOICE: V };
 })(globalThis);

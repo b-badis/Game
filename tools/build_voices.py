@@ -1,23 +1,106 @@
 #!/usr/bin/env python3
-"""Génère les voix françaises (www/voice/*.ogg) à partir de js/data.js.
-Usage : build_voices.py <dossier kokoro-multi-lang-v1_0> [part] [nb_parts]
-Nécessite : pip install "sherpa-onnx==1.12.26" soundfile numpy ; node ; ffmpeg.
-Ne régénère que les fichiers absents."""
-import json, os, subprocess, sys
-import numpy as np, sherpa_onnx as so
-W = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'app/src/main/assets/www')
-K = sys.argv[1].rstrip('/') + '/'
-part, parts = (int(sys.argv[2]), int(sys.argv[3])) if len(sys.argv) > 3 else (0, 1)
-V = json.loads(subprocess.check_output(['node', '-e', f"require('{os.path.abspath(W)}/js/data.js');console.log(JSON.stringify(DATA.VOICE))"]))
-tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(num_threads=max(1, 4 // parts), kokoro=so.OfflineTtsKokoroModelConfig(
-    model=K + 'model.onnx', voices=K + 'voices.bin', tokens=K + 'tokens.txt', data_dir=K + 'espeak-ng-data', dict_dir=K + 'dict',
-    lexicon=K + 'lexicon-us-en.txt,' + K + 'lexicon-zh.txt', lang='fr'))))
-for i, (k, text) in enumerate(V.items()):
-    out = f'{W}/voice/{k}.ogg'
-    if i % parts != part or os.path.exists(out): continue
-    a = tts.generate(text, sid=30, speed=0.88); x = np.array(a.samples, dtype='float32'); sr = a.sample_rate
-    nz = np.nonzero(np.abs(x) > 0.01 * np.abs(x).max())[0]
-    x = x[max(0, nz[0] - int(.04 * sr)): nz[-1] + int(.12 * sr)]
-    act = x[np.abs(x) > .05 * np.abs(x).max()]
-    x = np.tanh(x * (0.17 / np.sqrt((act ** 2).mean()))) 
-    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-c:a', 'libopus', '-b:a', '40k', out], input=x.tobytes(), check=True)
+"""Voix du jeu, en français et en arabe, à partir de js/data.js et js/data-ar.js. Plusieurs prises par phrase, la mieux notée est gardée :
+ - la phrase est réécoutée par Whisper turbo (français : comparaison des sons ; arabe : comparaison des lettres) ;
+ - en arabe, Allosaurus vérifie en plus les voyelles et surtout la fin des mots.
+Usage : build_voices.py fr|ar <dossier> <sortie> part nb [ids séparés par des virgules]   (ne refait que les fichiers absents, ou les ids donnés)
+<dossier> contient les paquets sherpa-onnx supertonic-3 et whisper-turbo et whisper-small. Nécessite : pip install sherpa-onnx==1.13.8 soundfile allosaurus phonemizer-fork espeakng-loader ; ffmpeg ; node."""
+import json, os, re, subprocess, sys, unicodedata, difflib
+import numpy as np, sherpa_onnx as so, soundfile as sf
+HERE = os.path.dirname(os.path.abspath(__file__)); W = os.path.abspath(HERE + '/../app/src/main/assets/www')
+lang, D, OUT, part, parts = sys.argv[1], sys.argv[2].rstrip('/') + '/', sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); only = sys.argv[6].split(',') if len(sys.argv) > 6 else None
+DATA = json.loads(subprocess.check_output(['node', '-e', f"require('{W}/js/data.js');require('{W}/js/data-ar.js');console.log(JSON.stringify({{fr:DATA.VOICE,ar:DATA.AR.VOICE}}))"])); V = DATA[lang]
+S, R = D + 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11/', D + 'sherpa-onnx-whisper-turbo/turbo-'
+tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(num_threads=1, supertonic=so.OfflineTtsSupertonicModelConfig(duration_predictor=S + 'duration_predictor.int8.onnx',
+    text_encoder=S + 'text_encoder.int8.onnx', vector_estimator=S + 'vector_estimator.int8.onnx', vocoder=S + 'vocoder.int8.onnx', tts_json=S + 'tts.json', unicode_indexer=S + 'unicode_indexer.bin', voice_style=S + 'voice.bin'))))
+def model(p): return so.OfflineRecognizer.from_whisper(encoder=p + 'encoder.int8.onnx', decoder=p + 'decoder.int8.onnx', tokens=p + 'tokens.txt', language=lang, num_threads=1, tail_paddings=800)
+big, small = model(R), model(D + 'sherpa-onnx-whisper-small/small-')
+def judge(f, x, sr):  # le petit modèle est moins bon : s'il comprend tout juste, c'est que c'est clair ; sinon le grand décide
+    a = f(hear(x, sr, small)); return a if a[0] == 1 else max(a, f(hear(x, sr, big)), key=lambda q: q[0])
+def hear(x, sr, rec):
+    s = rec.create_stream(); s.accept_waveform(sr, np.concatenate([np.zeros(sr // 4, 'f'), x, np.zeros(sr // 2, 'f')])); rec.decode_stream(s)
+    return ''.join(t or '?' for t in s.result.tokens)
+def clean(a):  # coupe les silences sans rogner l'attaque ni la fin des mots, puis égalise le volume
+    x, sr = np.array(a.samples, dtype='float32'), a.sample_rate; w = sr // 100; e = np.sqrt(np.convolve(x ** 2, np.ones(w) / w, 'same')); nz = np.nonzero(e > .006 * e.max())[0]
+    x = x[max(0, nz[0] - int(.07 * sr)): nz[-1] + int(.16 * sr)].copy(); f = int(.03 * sr); x[-f:] *= np.linspace(1, 0, f); act = x[np.abs(x) > .05 * np.abs(x).max()]
+    return np.tanh(x * (.17 / np.sqrt((act ** 2).mean()))), sr
+def number(t): return re.sub(r'\d+', lambda m: ' ' + DATA[lang][f'n{int(m[0])}'] + ' ' if f'n{int(m[0])}' in V else m[0], t)
+
+if lang == 'fr':
+    import espeakng_loader
+    from phonemizer.backend.espeak.wrapper import EspeakWrapper
+    EspeakWrapper.set_library(espeakng_loader.get_library_path()); EspeakWrapper.set_data_path(espeakng_loader.get_data_path())
+    from phonemizer.backend import EspeakBackend
+    P = EspeakBackend('fr-fr')
+    def sound(t):  # sons de la phrase ; les nuances o/ɔ, e/ɛ, a/ɑ dépendent des régions et ne comptent pas
+        t = re.sub(r'[!?.,…-]', ' ', number(t.replace('?', ' '))); return P.phonemize([t], strip=True)[0].translate(str.maketrans({'ɔ': 'o', 'ɛ': 'e', 'ɑ': 'a', 'œ': 'ø', 'ə': 'ø', ' ': None, 'ː': None, '-': None, '‿': None}))
+    RESPELL = [('intrus', 'intru'), ('Le cerf', 'Le serre'), ('le cerf', 'le serre'), ('écureuil', 'écureuille'), ('Un.', 'Hein.'), ('hibou', 'ibou')]
+    def spoken(t):
+        o = [t]
+        for a, b in RESPELL:
+            if a in t: o.insert(0, t.replace(a, b))
+        return o + [re.sub(r' ?!$', '.', t)]
+    def rate(t, u, x, sr):
+        a = sound(t)
+        def f(h):
+            b = sound(h)
+            if a and len(b) > len(a) and (a * 9).startswith(b): b = a  # Whisper répète souvent une phrase courte
+            return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio(), f'{h}|{b}'
+        c, h = judge(f, x, sr); return c, c == 1, h
+else:
+    sys.path.insert(0, HERE); from phon import phones
+    def spoken(t):  # Forme de pause : on arrête net chaque mot sans voyelle finale, sinon la voix en invente une
+        o = []
+        for w in re.split(r'([\s!؟.،:]+)', t):
+            if not re.search('[\u0621-\u064a]', w): o.append(w); continue
+            if w[-1] == 'ة': w = w[:-1] + 'هْ'
+            elif w[-1] == 'ّ': w = w[:-1] + 'ْ'
+            elif w[-1] in 'بتثجحخدذرزسشصضطظعغفقكلمنهءئؤ' or w[-1] in 'يو' and w[-2] == 'َ': w += 'ْ'
+            o.append(w)
+        p = ''.join(o); return [p, re.sub('!$', '.', p)]
+    def norm(s):
+        s = ''.join(c for c in unicodedata.normalize('NFKD', number(s.replace('+', ' زائد ').replace('-', ' ناقص '))) if not unicodedata.combining(c))
+        return re.sub(r'[^\u0621-\u064a?]', '', re.sub('[أإآٱ]', 'ا', s).replace('ى', 'ي').replace('ؤ', 'و').replace('ئ', 'ي').replace('ـ', '').replace('ة', 'ه').replace('ء', ''))
+    def dist(a, b):  # « ? » = lettre rare que le décodeur ne sait pas afficher : compte comme juste
+        p = [0]
+        for c in b: p.append(p[-1] + (c != '?'))
+        for x in a:
+            q = [p[0] + 1]
+            for j, y in enumerate(b): q.append(min(p[j] + (x != y and y != '?'), p[j + 1] + 1, q[j] + (y != '?')))
+            p = q
+        return p[-1]
+    sim = lambda a, b: 1 - dist(a, b) / max(1, len(a), len(b))
+    def vowels(t):
+        M = {'َ': 'a', 'ً': 'a', 'ٰ': 'a', 'ُ': 'u', 'ٌ': 'u', 'ِ': 'i', 'ٍ': 'i'}; o = []
+        for w in re.split(r'[^\u0621-\u0670]+', t):
+            w = w.replace('ّ', '')
+            if w.startswith('ا') and w[1:2] not in M and not o: o.append('a')
+            for i, c in enumerate(w):
+                if c in M: o.append(M[c])
+                elif c in 'يو' and w[i + 1:i + 2] == 'ْ' and i and w[i - 1] == 'َ': o.append('i' if c == 'ي' else 'u')
+        return ''.join(o)
+    HV = {**dict.fromkeys('aæɑɐəɛʌ', 'a'), **dict.fromkeys('iɪeyɨj', 'i'), **dict.fromkeys('uʊoɔʉw', 'u')}
+    def rate(t, u, x, sr):
+        a = norm(t)
+        def g(h):
+            b = norm(h)
+            if a and len(b) > len(a) and (a * 9).startswith(b): b = a
+            return sim(a, b), h
+        c, h = judge(g, x, sr); f = f'{OUT}/.{part}.wav'; sf.write(f, x, sr); ph = phones(f); e = vowels(u); g = ''.join(HV[p[0]] for p in ph.split() if p[0] in HV); g = re.sub(r'(.)\1+', r'\1\1', g)
+        v = sim(e, g); end = g[-1:] == e[-1:]
+        return 2 * c + .6 * v + .8 * end, c > .97 and end and v >= .6, f'{h}|{c:.2f} v{v:.2f} {"fin ok" if end else "FIN ?"}|{ph}'
+
+os.makedirs(OUT, exist_ok=True); ids = only or list(V)
+TAKES = ((.95, 10), (.88, 12), (1.0, 12), (.92, 16), (.84, 12), (.95, 20)) + (((.8, 14), (.9, 10), (1.05, 14), (.86, 16), (.95, 12), (.9, 18)) if only else ())
+for k in ids[part::parts]:
+    f = f'{OUT}/{k}.ogg'; t = V[k]; best = None
+    if os.path.exists(f) and not only: continue
+    U = spoken(t)
+    for i, (speed, steps) in enumerate(TAKES):
+        u = U[i % len(U)]; g = so.GenerationConfig(); g.sid, g.speed, g.num_steps, g.extra = 1, speed, steps, {'lang': lang}
+        x, sr = clean(tts.generate(u, g)); r = rate(t, u, x, sr)
+        if not best or r[0] > best[0][0]: best = (r, x, sr)
+        if r[1]: break
+    r, x, sr = best
+    subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-c:a', 'libopus', '-b:a', '40k', f], input=x.tobytes(), check=True)
+    print(f'{"ok" if r[1] else "??"}|{r[0]:.2f}|{k}|{t}|{r[2]}', flush=True)
+print('fin', flush=True)

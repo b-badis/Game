@@ -24,7 +24,7 @@ const [dir, w = 800, h = 360, lvl = 1] = process.argv.slice(2);
         for (const q of pt) await p.mouse.click(...q); await p.waitForTimeout(620);
       } else if (id === 'simon') {
         const n = await p.evaluate(() => document.querySelector('.simon').classList.contains('demo') ? 0 : S.length); if (!n) { await p.waitForTimeout(80); continue; }
-        const seq = await p.evaluate(() => S.slice()); for (const i of seq) { const q = await p.evaluate(i => centre(document.querySelectorAll('.pad')[i]).slice(0, 2), i); await p.mouse.click(...q); await p.waitForTimeout(90); }
+        const seq = await p.evaluate(() => document.querySelector('.simon').dataset.rev ? S.slice().reverse() : S.slice()); for (const i of seq) { const q = await p.evaluate(i => centre(document.querySelectorAll('.pad')[i]).slice(0, 2), i); await p.mouse.click(...q); await p.waitForTimeout(90); }
         await p.waitForTimeout(700);
       } else if (id === 'tri') {
         const q = await p.evaluate(() => { const g = Q.good(); if (!g) return null; return [centre(document.querySelector('.obj.sel')), centre(g)]; }); if (!q) continue;
