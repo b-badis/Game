@@ -198,7 +198,7 @@
     who: 'Qui va jouer ?',
     pick: 'Choisis ton animal préféré !',
     w_logique: "L'île des énigmes !", w_maths: "L'île des nombres !",
-    w_couleurs: "L'île des couleurs !", w_animaux: "L'île des animaux !",
+    w_couleurs: "Bienvenue sur l'île des couleurs !", w_animaux: "L'île des animaux !",
     q_suite: "Qu'est-ce qui vient après ?", q_trou: "Qu'est-ce qui manque dans la suite ?",
     q_intrus: "Trouve l'intrus ! Lequel n'est pas comme les autres ?",
     q_miroir: 'Trouve celui qui regarde de l\'autre côté !',

@@ -86,7 +86,7 @@ else:
             b = norm(h)
             if a and len(b) > len(a) and (a * 9).startswith(b): b = a
             return sim(a, b), h
-        c, h = judge(g, x, sr); f = f'{OUT}/.{part}.wav'; sf.write(f, x, sr); ph = phones(f); e = vowels(u); g = ''.join(HV[p[0]] for p in ph.split() if p[0] in HV); g = re.sub(r'(.)\1+', r'\1\1', g)
+        c, h = judge(g, x, sr); f = f'{OUT}/.{os.getpid()}.wav'; sf.write(f, x, sr); ph = phones(f); e = vowels(u); g = ''.join(HV[p[0]] for p in ph.split() if p[0] in HV); g = re.sub(r'(.)\1+', r'\1\1', g)
         v = sim(e, g); end = g[-1:] == e[-1:]
         return 2 * c + .6 * v + .8 * end, c > .97 and end and v >= .6, f'{h}|{c:.2f} v{v:.2f} {"fin ok" if end else "FIN ?"}|{ph}'
 
