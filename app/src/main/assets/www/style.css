@@ -317,3 +317,4 @@ table{width:100%;border-collapse:collapse}th{text-align:left;font-size:calc(var(
 .box.let b{font:italic 700 calc(var(--u)*10)/.7 Georgia,"Noto Serif",serif!important;padding-bottom:calc(var(--u)*2)}
 .col2.dix .tens>div>i{width:calc(var(--u)*3.7);height:calc(var(--u)*3.7)}.col2.dix .tens{gap:calc(var(--u)*.7)}
 .c6 .gcard{font-size:calc(var(--u)*3.15)}
+.end{transform:scale(.88)}
