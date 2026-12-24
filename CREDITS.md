@@ -1,8 +1,7 @@
 # Crédits
 - Images : [Fluent Emoji](https://github.com/microsoft/fluentui-emoji), Microsoft, licence MIT.
 - Police : [Fredoka](https://github.com/hafontia/Fredoka-One), licence SIL OFL 1.1 ; en arabe [Baloo Bhaijaan 2](https://github.com/EkType/Baloo2), licence SIL OFL 1.1.
-- Voix : synthèse avec [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M) (Apache 2.0) et [Piper](https://github.com/rhasspy/piper) « siwis », d'après le corpus SIWIS (CC-BY 4.0).
-- Voix arabes : synthèse avec [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) de Supertone.
+- Voix françaises et arabes : synthèse avec [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) de Supertone.
 - Cris d'animaux : extraits (coupés, volume ajusté) de clips Freesound réunis dans [ESC-50](https://github.com/karolpiczak/ESC-50) :
   - dog: clip derived from Miniature Dachshund Bark - Indoors.wav (http://www.freesound.org/people/Ligidium/sounds/192236/) by Ligidium — CC0
   - chirping_birds: clip derived from Sylvia communis (slavka gray). (http://www.freesound.org/people/urupin/sounds/159609/) by urupin — CC-BY

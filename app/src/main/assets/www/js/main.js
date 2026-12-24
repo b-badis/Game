@@ -1,13 +1,13 @@
 /* Écrans, déroulement des parties, récompenses, espace parents. */
 const WORLDS = {
   logique: { name: 'Énigmes', ar: 'الْأَلْغَاز', a: '#b79bff', b: '#7a55f0', art: ['1f9e9', '1f4a1', '1f50d'], games: ['suite', 'intrus', 'memo', 'sudoku'] },
-  maths: { name: 'Nombres', ar: 'الْأَرْقَام', a: '#ffc56e', b: '#f58a1f', art: ['1f9ee', '1f34e', '1f682'], games: ['compte', 'compare', 'calcul', 'train'] },
+  maths: { name: 'Nombres', ar: 'الْأَرْقَام', a: '#ffc56e', b: '#f58a1f', art: ['1f9ee', '1f34e', '1f682'], games: ['compte', 'compare', 'calcul', 'train', 'fois', 'trouvex'] },
   couleurs: { name: 'Couleurs', ar: 'الْأَلْوَان', a: '#ff9fcf', b: '#ee4f9c', art: ['1f3a8', '1f388', '1f308'], games: ['ballons', 'melange', 'tri', 'simon'] },
   animaux: { name: 'Animaux', ar: 'الْحَيَوَانَات', a: '#8fe08a', b: '#2fae5f', art: ['1f981', '1f418', '1f992'], games: ['ombre', 'cri', 'repas', 'maison'] }
 };
-const NAMES = { suite: 'Les suites', intrus: "L'intrus", memo: 'Les paires', sudoku: 'La grille', compte: 'Compter', compare: 'Plus ou moins', calcul: 'Calculs', train: 'Le train',
+const NAMES = { suite: 'Les suites', intrus: "L'intrus", memo: 'Les paires', sudoku: 'La grille', compte: 'Compter', compare: 'Plus ou moins', calcul: 'Calculs', train: 'Le train', fois: 'Multiplier', trouvex: 'Trouve x',
   ballons: 'Les ballons', melange: 'Mélanges', tri: 'Ranger', simon: 'Mélodie', ombre: 'Les ombres', cri: 'Les cris', repas: 'Les repas', maison: 'Les maisons' };
-const NAMES_AR = { suite: 'مَا التَّالِي؟', intrus: 'الْمُخْتَلِف', memo: 'الْمُتَشَابِهَات', sudoku: 'الشَّبَكَة', compte: 'الْعَدّ', compare: 'أَكْثَر أَمْ أَقَلّ', calcul: 'الْحِسَاب', train: 'الْقِطَار', ballons: 'الْبَالُونَات', melange: 'مَزْجُ الْأَلْوَان', tri: 'التَّرْتِيب', simon: 'اللَّحْن', ombre: 'الظِّلَال', cri: 'الْأَصْوَات', repas: 'الطَّعَام', maison: 'الْبُيُوت' };
+const NAMES_AR = { suite: 'مَا التَّالِي؟', intrus: 'الْمُخْتَلِف', memo: 'الْمُتَشَابِهَات', sudoku: 'الشَّبَكَة', compte: 'الْعَدّ', compare: 'أَكْثَر أَمْ أَقَلّ', calcul: 'الْحِسَاب', train: 'الْقِطَار', fois: 'الضَّرْب', trouvex: 'الْمُعَادَلَات', ballons: 'الْبَالُونَات', melange: 'مَزْجُ الْأَلْوَان', tri: 'التَّرْتِيب', simon: 'اللَّحْن', ombre: 'الظِّلَال', cri: 'الْأَصْوَات', repas: 'الطَّعَام', maison: 'الْبُيُوت' };
 const gameName = g => L(NAMES[g], NAMES_AR[g]), worldName = w => L(w.name, w.ar);
 const AVATARS = ['lion', 'panda', 'lapin', 'chat', 'tigre', 'grenouille', 'chien', 'koala', 'singe', 'souris', 'ours', 'manchot'];
 const starsHtml = (n, of = 3) => range(1, of).map(i => img('2b50', i <= n ? '' : 'dim')).join('');
@@ -53,7 +53,7 @@ function home() {
     <div class="isles"></div><div class="bottom"><button class="fox">${img('1f98a')}</button>${gaugeHtml()}<button class="big3 pk">${img('1f3de-fe0f')}<b>${L('Parc', 'الْحَدِيقَة')}</b></button><button class="big3 al">${img(face(p.owned[p.owned.length - 1]))}<b>${p.owned.length}/${animalsMax}</b></button></div></div>`);
   Object.keys(WORLDS).forEach((k, i) => {
     const w = WORLDS[k], n = w.games.reduce((t, g) => t + Store.game(g).lvl, 0), crown = w.games.every(g => Store.game(g).lvl >= 5);
-    const b = el(`<button class="island" style="--i:${i}"><div class="ia">${w.art.map((e, j) => img(e, 'a' + j)).join('')}${crown ? img('1f451', 'crown') : ''}</div>${Art.island(w.a, w.b)}<span class="tag" style="--b:${w.b}">${worldName(w)}</span><span class="prog"><i style="width:${n / (4 * LMAX) * 100}%"></i></span></button>`);
+    const b = el(`<button class="island" style="--i:${i}"><div class="ia">${w.art.map((e, j) => img(e, 'a' + j)).join('')}${crown ? img('1f451', 'crown') : ''}</div>${Art.island(w.a, w.b)}<span class="tag" style="--b:${w.b}">${worldName(w)}</span><span class="prog"><i style="width:${n / (w.games.length * LMAX) * 100}%"></i></span></button>`);
     s.querySelector('.isles').append(tap(b, () => world(k)));
   });
   tap(s.querySelector('.avatar'), profiles); tap(s.querySelector('.soft'), gate); tap(s.querySelector('.pk'), park); tap(s.querySelector('.al'), album);
@@ -63,7 +63,7 @@ function home() {
 }
 function world(k) {
   if (overtime()) return;
-  const w = WORLDS[k], s = el(`<div class="world"><div class="top">${btn('home', '', 'Accueil')}<span class="grow"></span><span class="pill big">${img('2b50')}${Store.p.stars}</span></div><div class="cards"></div></div>`);
+  const w = WORLDS[k], s = el(`<div class="world"><div class="top">${btn('home', '', 'Accueil')}<span class="grow"></span><span class="pill big">${img('2b50')}${Store.p.stars}</span></div><div class="cards c${w.games.length}"></div></div>`);
   w.games.forEach((g, i) => {
     const G = GAMES[g], st = Store.game(g);
     const c = el(`<button class="gcard" style="--a:${w.a};--b:${w.b};animation-delay:${i * .08}s"><div class="ga ${G.row ? 'row' : 'n' + G.art.length}">${G.art.map((e, j) => img(e, 'g' + j + (G.sil ? ' sil' : ''))).join('')}${G.sil ? img(G.art[0], 'g9') : ''}</div><b>${gameName(g)}</b><div class="lv"><span><i style="width:${(st.lvl - 1) / (LMAX - 1) * 100}%"></i></span><em>${st.lvl}</em></div></button>`);
@@ -103,22 +103,49 @@ function play(id) {
   const ask = () => Snd.say(q.say);
   // Sans réponse : on répète la question, puis on aide
   const arm = () => { clearTimeout(idle); if (!q.noIdle) idle = setTimeout(() => { if (R.dead || R.lock || document.hidden) return; if (idleN++ % 2) hint(); else { jump(fox); ask(); } arm(); }, 14000); };
+  // Mini-leçon : à la première rencontre d'une notion, le renard explique et fait un exemple, puis c'est à l'enfant
+  let skip = null;
+  async function lesson(lv) {
+    const D = { stage: R.stage, st: {}, i: 0, lock: false, dead: false, demo: true, done: false, ok(n, after) { D.lock = D.done = true; pointAt(null); Snd.play('good'); burst(n); D.end = Snd.say(after || []); }, bad() {}, miss() {} };
+    const on = () => !D.dead && !R.dead && D.stage.isConnected, stop = () => { D.dead = true; Snd.stop(); };
+    R.stage.replaceChildren(); const e = GAMES[id].make(D, lv); s.classList.add('lesson'); R.k = D.k; skip = stop;
+    s.querySelector('.ask span').textContent = voiceText('l_show');
+    const line = `l_${id}_${D.k}`;
+    await wait(300); jump(fox); await Snd.say(['l_show', ...e.say]);
+    if (on() && DATA.VOICE[line]) { s.querySelector('.ask span').textContent = voiceText(line); jump(fox); await Snd.say([line]); }
+    if (on() && e.auto) { await e.auto(on); if (on()) D.done = true; }
+    else {
+      if (on() && e.show) await e.show(on);
+      if (on() && e.count) { let c = e.from || 1; for (const n of [...e.count()].slice(0, 20)) { if (!on()) break; if (e.clic) { n.click(); await wait(720); } else { jump(n); await Snd.say(['n' + c++]); } } }
+      for (let k = 0; k < 14 && on() && !D.done; k++) { const g = e.good(); if (!g) break; pointAt(g); await wait(900); if (!on()) break; g.classList.contains('bwrap') ? g.dispatchEvent(new PointerEvent('pointerdown')) : g.click(); pointAt(null); await wait(650); }
+    }
+    if (on() && D.end) await D.end; pointAt(null); D.dead = true; skip = null; if (R.dead) return;
+    const seen = st.seen || (st.seen = []); if (!seen.includes(D.k)) seen.push(D.k); Store.save();
+    await wait(300); if (R.dead) return; s.querySelector('.ask span').textContent = voiceText('l_toi'); jump(fox); await Snd.say('l_toi'); s.classList.remove('lesson');
+  }
+  // Quelle notion ce niveau contient-il ? (question fabriquée à blanc)
+  const notion = lv => { const T = { stage: el('<div></div>'), st: {}, i: 0, lock: true, ok() {}, bad() {}, miss() {} }; GAMES[id].make(T, lv); return T.k; };
   async function next() {
-    R.stage.replaceChildren(); errs = 0; idleN = 0; q = GAMES[id].make(R, L); R.lock = false; arm();
+    clearTimeout(idle); R.lock = true;
+    // Première question : petite révision du niveau d'avant
+    const lv = R.i === 0 && L > 1 && total >= 5 ? L - 1 : L;
+    if (R.i < 2 && !(st.seen || []).includes(notion(lv))) { await lesson(lv); if (R.dead) return; }
+    R.stage.replaceChildren(); errs = 0; idleN = 0; q = GAMES[id].make(R, lv); R.lock = false; arm();
     s.querySelector('.ask span').textContent = (q.text || voiceText(q.say[0])).replace(/ ([!?])/g, '\u00a0$1');
     const key = q.text || q.say[0], same = prev === key && R.i > 1 && !q.text; prev = key;
     const me = R.i; if (!same || q.always) await Snd.say(q.say); else if (q.short) await Snd.say(q.short); if (!R.dead && me === R.i && q.then) q.then();
   }
   R.stage.addEventListener('pointerdown', () => { if (!R.lock) { idleN = 0; pointAt(null); arm(); } });
-  const again = () => { if (R.lock) return; jump(fox); ask().then(() => { if (!R.dead && q.then) q.then(); }); };
+  const again = () => { if (skip) return skip(); if (R.lock) return; jump(fox); ask().then(() => { if (!R.dead && q.then) q.then(); }); };
+  s.addEventListener('click', ev => { if (skip && ev.isTrusted && !ev.target.closest('.btn')) skip(); }); // toucher l'écran passe la leçon
   tap(fox, again, true); tap(s.querySelector('.ask'), again, true); tap(s.querySelector('.btn'), () => world(G.w));
   show(s, { bg: G.w, back: () => world(G.w), onLeave: () => { R.dead = true; clearTimeout(idle); } });
   next();
 }
 
 async function finish(id, G, st, first, wrong, total) {
-  const stars = wrong <= 1 ? 3 : wrong <= total ? 2 : 1, p = Store.p, up = stars >= 2 && st.lvl < LMAX;
-  st.played++; st.stars += stars; st.first += first; st.total += total; if (up) st.lvl++; else if (stars === 1 && st.lvl > 1) st.lvl--;
+  const stars = wrong <= 1 ? 3 : wrong <= total ? 2 : 1, p = Store.p, up = (stars === 3 || (stars === 2 && st.near)) && st.lvl < LMAX; // niveau suivant : très bien réussi, ou bien réussi deux fois
+  st.played++; st.stars += stars; st.first += first; st.total += total; st.near = !up && stars === 2; if (up) st.lvl++; else if (stars === 1 && st.lvl > 1) st.lvl--;
   const before = p.gauge, need = Store.need(); p.stars += stars; p.gauge += stars; let prize = null;
   if (p.gauge >= need) { p.gauge -= need; prize = draw(); if (prize) p.owned.push(prize); }
   Store.save();

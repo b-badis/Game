@@ -33,7 +33,7 @@ if lang == 'fr':
     P = EspeakBackend('fr-fr')
     def sound(t):  # sons de la phrase ; les nuances o/ɔ, e/ɛ, a/ɑ dépendent des régions et ne comptent pas
         t = re.sub(r'[!?.,…-]', ' ', number(t.replace('?', ' '))); return P.phonemize([t], strip=True)[0].translate(str.maketrans({'ɔ': 'o', 'ɛ': 'e', 'ɑ': 'a', 'œ': 'ø', 'ə': 'ø', ' ': None, 'ː': None, '-': None, '‿': None}))
-    RESPELL = [('intrus', 'intru'), ('Le cerf', 'Le serre'), ('le cerf', 'le serre'), ('écureuil', 'écureuille'), ('Un.', 'Hein.'), ('hibou', 'ibou')]
+    RESPELL = [('intrus', 'intru'), ('Le cerf', 'Le serre'), ('le cerf', 'le serre'), ('écureuil', 'écureuille'), ('Un.', 'Hein.'), ('hibou', 'ibou'), ("'ours ", "'ourse "), ('Six.', 'Sisse.'), ('six ?', 'sisse ?'), ('Dix.', 'Disse.'), ('dix ?', 'disse ?'), ('Huit.', 'Uite !'), ('huit ?', 'uite ?'), ('Moins.', 'Moins !'), ('Essaie', 'Essaye'), ('Sept.', 'Sète.'), ('vaut x', 'vaut ixe'), ('maintenant x', 'maintenant ixe'), ('X.', 'Ixe.')]
     def spoken(t):
         o = [t]
         for a, b in RESPELL:
@@ -49,14 +49,15 @@ if lang == 'fr':
 else:
     sys.path.insert(0, HERE); from phon import phones
     def spoken(t):  # Forme de pause : on arrête net chaque mot sans voyelle finale, sinon la voix en invente une
-        o = []
+        o = []; t = t.replace('x', 'إِكْسْ')
         for w in re.split(r'([\s!؟.،:]+)', t):
             if not re.search('[\u0621-\u064a]', w): o.append(w); continue
-            if w[-1] == 'ة': w = w[:-1] + 'هْ'
+            if w.endswith('ًا'): w = w[:-2] + 'َنْ'  # tanwin : « jiddan », jamais « jiddana »
+            elif w[-1] == 'ة': w = w[:-1] + 'هْ'
             elif w[-1] == 'ّ': w = w[:-1] + 'ْ'
             elif w[-1] in 'بتثجحخدذرزسشصضطظعغفقكلمنهءئؤ' or w[-1] in 'يو' and w[-2] == 'َ': w += 'ْ'
             o.append(w)
-        p = ''.join(o); return [p, re.sub('!$', '.', p)]
+        p = ''.join(o); return list(dict.fromkeys([p, re.sub('!$', '.', p), re.sub(r'([^!؟.])$', r'\1.', p.rstrip('!؟.'))]))
     def norm(s):
         s = ''.join(c for c in unicodedata.normalize('NFKD', number(s.replace('+', ' زائد ').replace('-', ' ناقص '))) if not unicodedata.combining(c))
         return re.sub(r'[^\u0621-\u064a?]', '', re.sub('[أإآٱ]', 'ا', s).replace('ى', 'ي').replace('ؤ', 'و').replace('ئ', 'ي').replace('ـ', '').replace('ة', 'ه').replace('ء', ''))
@@ -91,6 +92,7 @@ else:
 
 os.makedirs(OUT, exist_ok=True); ids = only or list(V)
 TAKES = ((.95, 10), (.88, 12), (1.0, 12), (.92, 16), (.84, 12), (.95, 20)) + (((.8, 14), (.9, 10), (1.05, 14), (.86, 16), (.95, 12), (.9, 18)) if only else ())
+if os.environ.get('INVERSE'): ids = ids[::-1]  # deux processus peuvent se rejoindre au milieu
 for k in ids[part::parts]:
     f = f'{OUT}/{k}.ogg'; t = V[k]; best = None
     if os.path.exists(f) and not only: continue

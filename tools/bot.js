@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const [dir, w = 800, h = 360, lvl = 1] = process.argv.slice(2);
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const ids = process.env.JEUX ? process.env.JEUX.split(',') : ['suite', 'intrus', 'memo', 'sudoku', 'compte', 'compare', 'calcul', 'train', 'ballons', 'melange', 'tri', 'simon', 'ombre', 'cri', 'repas', 'maison'];
+  const ids = process.env.JEUX ? process.env.JEUX.split(',') : ['suite', 'intrus', 'memo', 'sudoku', 'compte', 'compare', 'calcul', 'train', 'fois', 'trouvex', 'ballons', 'melange', 'tri', 'simon', 'ombre', 'cri', 'repas', 'maison'];
   const one = async id => {
     const c = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: true }), p = await c.newPage(); const errs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => /manquant/.test(m.text()) && errs.push(m.text()));
@@ -16,7 +16,10 @@ const [dir, w = 800, h = 360, lvl = 1] = process.argv.slice(2);
     }, [id, lvl]);
     await p.waitForTimeout(900); await p.screenshot({ path: `${dir}/${id}-${w}-${lvl}.png` });
     let ok = false; const t0 = Date.now();
-    while (Date.now() - t0 < 45000) {
+    let vu = 0, fini = 0; // mini-leçons : vues, et menées jusqu'à la bonne réponse
+    while (Date.now() - t0 < 55000) {
+      const l = await p.evaluate(() => window.R && R.demo ? [1, R.done || (R.stage.querySelector('.memo') ? !!R.stage.querySelector('.won') : false)] : null); if (l) { vu = 1; fini = fini || l[1]; await p.waitForTimeout(40); continue; }
+      if (await p.$('.lesson')) { await p.waitForTimeout(40); continue; }
       if (await p.$('.acts:not(.hid), .present')) { ok = true; break; }
       if (!await p.evaluate(() => window.R && !R.lock && !R.dead)) { await p.waitForTimeout(60); continue; }
       if (id === 'memo') {
@@ -35,7 +38,7 @@ const [dir, w = 800, h = 360, lvl = 1] = process.argv.slice(2);
       await p.waitForTimeout(80);
     }
     const r = await p.evaluate(id => [Store.game(id), Store.p.stars, Store.p.owned.length], id);
-    console.log(ok && !errs.length && r[1] === 3 && r[2] === 2 ? 'OK   ' : 'ECHEC', id, JSON.stringify(r), errs.join('|')); await c.close();
+    console.log(ok && !errs.length && r[1] === 3 && r[2] === 2 ? 'OK   ' : 'ECHEC', id, JSON.stringify(r), vu ? fini ? 'leçon ok' : 'LEÇON INCOMPLÈTE' : 'sans leçon', errs.join('|')); await c.close();
   };
   const q = ids.slice(); await Promise.all(Array.from({ length: 4 }, async () => { while (q.length) await one(q.shift()); }));
   await b.close();

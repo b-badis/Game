@@ -8,12 +8,13 @@ Fonctionne hors ligne, sans publicité, sans achat, sans aucune permission.
 ## Contenu
 | Île | Jeux |
 |---|---|
-| Énigmes | suites logiques, l'intrus, paires (mémoire), grille magique (mini-sudoku en images) |
-| Nombres | compter, plus ou moins, additions et soustractions, train des nombres |
-| Couleurs | ballons, mélanges de peinture, tri par couleur, mélodie (mémoire) |
+| Énigmes | suites logiques (images, tailles, couleurs, quantités), l'intrus, paires (image, ombre, nombre et points), grille magique |
+| Nombres | compter, comparer et ranger, additions, soustractions et nombre manquant, train des nombres (jusqu'à 100) |
+| Couleurs | ballons, atelier de mélanges (15 recettes, teintes claires et foncées), tri par couleur et par famille, mélodie (mémoire) |
 | Animaux | ombres, cris, repas, maisons |
 
-- 16 jeux × 10 niveaux ; la difficulté monte ou descend selon la réussite.
+- 16 jeux × 20 niveaux, avec de nouvelles règles au fil des niveaux ; la difficulté monte ou descend selon la réussite.
+- Une mémoire par joueur évite de reposer les questions récentes.
 - Récompenses : étoiles, cadeaux, collection de 60 animaux (avec une anecdote parlée), parc à décorer.
 - Jusqu'à 4 joueurs. Espace parents (protégé par une multiplication) : temps de jeu quotidien, musique, niveaux, progression.
 
@@ -25,12 +26,12 @@ Le jeu est en HTML/CSS/JS sans dépendance (`app/src/main/assets/www`), affiché
 (cd app/src/main/assets/www && python3 -m http.server 8123) &
 node tools/fuzz.js                             # tous les jeux × niveaux × 3 formats d'écran
 node tools/bot.js /tmp/captures 800 360 1      # joue chaque jeu jusqu'au bout
+node tools/repet.js                            # compte les questions répétées
 ```
-Les textes parlés sont dans `js/data.js` ; après modification, supprimer les `.ogg` concernés et relancer `tools/build_voices.py`.
+`LANGUE=ar` devant `node tools/bot.js` ou `node tools/screens.js` teste le jeu en arabe. La table des niveaux est en tête de chaque jeu (`js/games.js`).
 
-Version arabe : textes vocalisés dans `js/data-ar.js`, voix dans `voice/ar/`, créées et contrôlées par `tools/build_voices_ar.py`
-(ajouter les identifiants séparés par des virgules pour refaire certaines phrases). La langue se choisit sur l'écran titre ou dans l'espace parents.
-`LANGUE=ar` devant `node tools/bot.js` ou `node tools/screens.js` teste le jeu en arabe.
+Textes parlés : `js/data.js` (français) et `js/data-ar.js` (arabe vocalisé). Les voix sont créées et contrôlées par `tools/build_voices.py` ;
+en arabe, l'outil vérifie aussi que la fin des mots est bien prononcée. Après avoir changé un texte, supprimer le `.ogg` concerné et relancer l'outil.
 
 Pour qu'une mise à jour s'installe par-dessus l'ancienne version, l'APK doit être signé avec **la même clé**
 (`safari-malin.jks` + `keystore.properties`, à la racine, non versionnés).
