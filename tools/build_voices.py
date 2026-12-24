@@ -7,7 +7,7 @@ Usage : build_voices.py fr|ar <dossier> <sortie> part nb [ids séparés par des 
 import json, os, re, subprocess, sys, unicodedata, difflib
 import numpy as np, sherpa_onnx as so, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__)); W = os.path.abspath(HERE + '/../app/src/main/assets/www')
-lang, D, OUT, part, parts = sys.argv[1], sys.argv[2].rstrip('/') + '/', sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); only = sys.argv[6].split(',') if len(sys.argv) > 6 else None
+lang, D, OUT, part, parts = sys.argv[1], sys.argv[2].rstrip('/') + '/', sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); only = ' '.join(sys.argv[6:]).replace(',', ' ').split() if len(sys.argv) > 6 else None
 DATA = json.loads(subprocess.check_output(['node', '-e', f"require('{W}/js/data.js');require('{W}/js/data-ar.js');console.log(JSON.stringify({{fr:DATA.VOICE,ar:DATA.AR.VOICE}}))"])); V = DATA[lang]
 S, R = D + 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11/', D + 'sherpa-onnx-whisper-turbo/turbo-'
 tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(num_threads=1, supertonic=so.OfflineTtsSupertonicModelConfig(duration_predictor=S + 'duration_predictor.int8.onnx',
@@ -57,7 +57,10 @@ else:
             elif w[-1] == 'ّ': w = w[:-1] + 'ْ'
             elif w[-1] in 'بتثجحخدذرزسشصضطظعغفقكلمنهءئؤ' or w[-1] in 'يو' and w[-2] == 'َ': w += 'ْ'
             o.append(w)
-        p = ''.join(o); return list(dict.fromkeys([p, re.sub('!$', '.', p), re.sub(r'([^!؟.])$', r'\1.', p.rstrip('!؟.'))]))
+        p = ''.join(o); alt = p
+        # Lettres doublées que la voix avale, et chiffre collé à la question
+        for x, y in (('إِلَّا', 'إِلْلَا'), ('نَعُدُّ', 'نَعُدْدُ'), ('نَعُدَّ', 'نَعُدْدَ'), ('الذِّئْبْ', 'الذِّيبْ'), ('هْ. كَمْ', 'هْ، كَمْ')): alt = alt.replace(x, y)
+        return list(dict.fromkeys([alt, alt.replace('هْ، كَمْ', 'هْ كَمْ'), p, p, re.sub('!$', '.', p), re.sub(r'([^!؟.])$', r'\1.', p.rstrip('!؟.'))]))
     def norm(s):
         s = ''.join(c for c in unicodedata.normalize('NFKD', number(s.replace('+', ' زائد ').replace('-', ' ناقص '))) if not unicodedata.combining(c))
         return re.sub(r'[^\u0621-\u064a?]', '', re.sub('[أإآٱ]', 'ا', s).replace('ى', 'ي').replace('ؤ', 'و').replace('ئ', 'ي').replace('ـ', '').replace('ة', 'ه').replace('ء', ''))
