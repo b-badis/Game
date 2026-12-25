@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Voix du jeu, en français et en arabe, à partir de js/data.js et js/data-ar.js. Plusieurs prises par phrase, la mieux notée est gardée :
+"""Voix du jeu, en français et en arabe, à partir de js/data.js, js/data-ar.js et js/data-plus.js. Plusieurs prises par phrase, la mieux notée est gardée :
  - la phrase est réécoutée par Whisper turbo (français : comparaison des sons ; arabe : comparaison des lettres) ;
  - en arabe, Allosaurus vérifie en plus les voyelles et surtout la fin des mots.
 Usage : build_voices.py fr|ar <dossier> <sortie> part nb [ids séparés par des virgules]   (ne refait que les fichiers absents, ou les ids donnés)
@@ -8,7 +8,7 @@ import json, os, re, subprocess, sys, unicodedata, difflib
 import numpy as np, sherpa_onnx as so, soundfile as sf
 HERE = os.path.dirname(os.path.abspath(__file__)); W = os.path.abspath(HERE + '/../app/src/main/assets/www')
 lang, D, OUT, part, parts = sys.argv[1], sys.argv[2].rstrip('/') + '/', sys.argv[3], int(sys.argv[4]), int(sys.argv[5]); only = ' '.join(sys.argv[6:]).replace(',', ' ').split() if len(sys.argv) > 6 else None
-DATA = json.loads(subprocess.check_output(['node', '-e', f"require('{W}/js/data.js');require('{W}/js/data-ar.js');console.log(JSON.stringify({{fr:DATA.VOICE,ar:DATA.AR.VOICE}}))"])); V = DATA[lang]
+DATA = json.loads(subprocess.check_output(['node', '-e', f"require('{W}/js/data.js');require('{W}/js/data-ar.js');require('{W}/js/data-plus.js');console.log(JSON.stringify({{fr:DATA.VOICE,ar:DATA.AR.VOICE}}))"])); V = DATA[lang]
 S, R = D + 'sherpa-onnx-supertonic-3-tts-int8-2026-05-11/', D + 'sherpa-onnx-whisper-turbo/turbo-'
 tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(num_threads=1, supertonic=so.OfflineTtsSupertonicModelConfig(duration_predictor=S + 'duration_predictor.int8.onnx',
     text_encoder=S + 'text_encoder.int8.onnx', vector_estimator=S + 'vector_estimator.int8.onnx', vocoder=S + 'vocoder.int8.onnx', tts_json=S + 'tts.json', unicode_indexer=S + 'unicode_indexer.bin', voice_style=S + 'voice.bin'))))
@@ -50,7 +50,7 @@ else:
     sys.path.insert(0, HERE); from phon import phones
     def spoken(t):  # Forme de pause : on arrête net chaque mot sans voyelle finale, sinon la voix en invente une
         o = []; t = t.replace('x', 'إِكْسْ')
-        for w in re.split(r'([\s!؟.،:]+)', t):
+        for w in re.split(r'([\s!؟.،:…]+)', t):
             if not re.search('[\u0621-\u064a]', w): o.append(w); continue
             if w.endswith('ًا'): w = w[:-2] + 'َنْ'  # tanwin : « jiddan », jamais « jiddana »
             elif w[-1] == 'ة': w = w[:-1] + 'هْ'

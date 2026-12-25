@@ -46,7 +46,7 @@
     flamant: ['1f9a9', 'Le flamant rose', 'Le flamant rose dort debout, sur une seule patte.'],
     paon: ['1f99a', 'Le paon', 'Le paon ouvre ses plumes comme un éventail.'],
     abeille: ['1f41d', "L'abeille", "L'abeille fabrique du miel."],
-    coccinelle: ['1f41e', 'La coccinelle', 'La coccinelle a des petits points sur le dos.'],
+    coccinelle: ['1f41e', 'La coccinelle', 'La coccinelle a de petits points sur le dos.'],
     papillon: ['1f98b', 'Le papillon', 'Avant de voler, le papillon était une chenille.'],
     escargot: ['1f40c', "L'escargot", "L'escargot porte sa maison sur son dos."],
     souris: ['1f42d', 'La souris', 'La souris a de longues moustaches pour se guider dans le noir.', '1f401'],
@@ -344,7 +344,7 @@
   // Atelier libre : 5 pots (R rouge, J jaune, B bleu, W blanc, N noir), 1 à 3 par bol. Contenu du bol → couleur obtenue
   const LAB = {
     pots: { R: 'rouge', J: 'jaune', B: 'bleu', W: 'blanc', N: 'noir' },
-    colors: { jauneclair: ['jaune clair', '#fff4ae', '#ecd766'], olive: ['vert olive', '#8f8f33', '#62621d'], violetfonce: ['violet foncé', '#50308f', '#321a66'], rosefonce: ['rose foncé', '#b9607f', '#8d4060'], bleugris: ['bleu gris', '#8199b8', '#586d8e'] },
+    colors: { jauneclair: ['jaune clair', '#fff4ae', '#ecd766'], olive: ['vert olive', '#8f8f33', '#62621d'], violetfonce: ['violet foncé', '#50308f', '#321a66'], rosefonce: ['rose foncé', '#b9607f', '#8d4060'], bleugris: ['bleu-gris', '#8199b8', '#586d8e'] },
     mix: {
       R: 'rouge', RR: 'rouge', RRR: 'rouge', J: 'jaune', JJ: 'jaune', JJJ: 'jaune', B: 'bleu', BB: 'bleu', BBB: 'bleu', W: 'blanc', WW: 'blanc', WWW: 'blanc', N: 'noir', NN: 'noir', NNN: 'noir',
       RJ: 'orange', RRJ: 'orange', RJJ: 'orange', RB: 'violet', RRB: 'violet', RBB: 'violet', RW: 'rose', RRW: 'rose', RWW: 'rose', RN: 'bordeaux', RRN: 'bordeaux', RNN: 'noir',

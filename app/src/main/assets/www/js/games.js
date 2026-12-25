@@ -1,4 +1,4 @@
-/* Les 16 mini-jeux. make(R, L) construit une question dans R.stage pour le niveau L (1 à 20)
+/* Les jeux de logique, de nombres, de couleurs et d'animaux. make(R, L) construit une question dans R.stage pour le niveau L (1 à 20)
    et renvoie { say: [ids], good: () => élément à montrer en cas d'aide }.
    Chaque jeu a une table de 20 niveaux : nouvelles règles et nouveaux contenus arrivent peu à peu. */
 const LMAX = 20;
@@ -75,7 +75,7 @@ function sorter(R, bks, objs, cls = '') {
     drag(n, {
       can: () => !R.lock && !n.classList.contains('used'),
       onMove: x => { if (x != null) nodes.forEach(m => m.classList.remove('sel')); },
-      onTap: () => { Snd.play('tap'); nodes.forEach(m => m.classList.toggle('sel', m === n)); sel = o; },
+      onTap: () => { o.v ? (jump(n), Snd.say(o.v)) : Snd.play('tap'); nodes.forEach(m => m.classList.toggle('sel', m === n)); sel = o; },
       onDrop: (x, y) => { const b = baskets.find(q => inside(q, x, y, U * 4)); return b ? put(o, n, b) : false; }
     }); return n;
   });

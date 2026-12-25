@@ -9,7 +9,7 @@ const labVoice = k => {
   if (k.length === 2 && src.length === 2 && MIXES.some(m => m[2] === c && src.includes(m[0]) && src.includes(m[1]))) return 'r_m_' + c;
   return 'c_' + c;
 };
-const labCard = w => { const n = Object.keys(labFound()).length, t = Object.keys(LABGOALS).length; return `<button class="gcard labo" style="--a:${w.a};--b:${w.b}"><div class="ga n1">${img('1f3a8', 'g0')}<i class="d1"></i><i class="d2"></i><i class="d3"></i></div><b>${L('Mon atelier', 'مَرْسَمِي')}</b><div class="lv"><span><i style="width:${n / t * 100}%"></i></span><em>${n}</em></div></button>`; };
+const labCard = w => { const n = Object.keys(labFound()).length, t = Object.keys(LABGOALS).length; return `<button class="gcard labo" style="--a:${w.a};--b:${w.b}"><div class="ga n1">${img('1f3a8', 'g0')}<i class="d1"></i><i class="d2"></i><i class="d3"></i></div><span class="dit" aria-label="Écouter">${Art.icon('speaker')}</span><b>${L('Mon atelier', 'مَرْسَمِي')}</b><div class="lv"><span><i style="width:${n / t * 100}%"></i></span><em>${n}</em></div></button>`; };
 
 function labo() {
   if (overtime()) return;

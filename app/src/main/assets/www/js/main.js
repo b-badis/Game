@@ -1,14 +1,13 @@
 /* Écrans, déroulement des parties, récompenses, espace parents. */
 const WORLDS = {
-  logique: { name: 'Énigmes', ar: 'الْأَلْغَاز', a: '#b79bff', b: '#7a55f0', art: ['1f9e9', '1f4a1', '1f50d'], games: ['suite', 'intrus', 'memo', 'sudoku'] },
-  maths: { name: 'Nombres', ar: 'الْأَرْقَام', a: '#ffc56e', b: '#f58a1f', art: ['1f9ee', '1f34e', '1f682'], games: ['compte', 'compare', 'calcul', 'train', 'fois', 'trouvex'] },
+  mots: { name: 'Mots', ar: 'الْكَلِمَات', a: '#8fd0ff', b: '#2f86e8', art: ['1f4d6', '1f442', '1f981'], games: ['sons', 'lettres', 'langues'] },
+  maths: { name: 'Nombres', ar: 'الْأَرْقَام', a: '#ffc56e', b: '#f58a1f', art: ['1f9ee', '1f34e', '1f682'], games: ['compte', 'compare', 'train', 'calcul', 'fois', 'trouvex'] },
+  logique: { name: 'Énigmes', ar: 'الْأَلْغَاز', a: '#b79bff', b: '#7a55f0', art: ['1f9e9', '1f4a1', '1f50d'], games: ['suite', 'intrus', 'memo', 'formes', 'robot', 'sudoku'] },
   couleurs: { name: 'Couleurs', ar: 'الْأَلْوَان', a: '#ff9fcf', b: '#ee4f9c', art: ['1f3a8', '1f388', '1f308'], games: ['ballons', 'melange', 'tri', 'simon'], labo: true },
-  animaux: { name: 'Animaux', ar: 'الْحَيَوَانَات', a: '#8fe08a', b: '#2fae5f', art: ['1f981', '1f418', '1f992'], games: ['ombre', 'cri', 'repas', 'maison'] }
+  animaux: { name: 'Animaux', ar: 'الْحَيَوَانَات', a: '#8fe08a', b: '#2fae5f', art: ['1f981', '1f418', '1f992'], games: ['ombre', 'cri', 'repas', 'maison'] },
+  vie: { name: 'Ma journée', ar: 'يَوْمِي', a: '#ffa79b', b: '#e8513f', art: ['23f0', '1f604', '1f6d2'], games: ['emotions', 'horloge', 'marchand'] }
 };
-const NAMES = { suite: 'Les suites', intrus: "L'intrus", memo: 'Les paires', sudoku: 'La grille', compte: 'Compter', compare: 'Plus ou moins', calcul: 'Calculs', train: 'Le train', fois: 'Multiplier', trouvex: 'Trouve x',
-  ballons: 'Les ballons', melange: 'Mélanges', tri: 'Ranger', simon: 'Mélodie', ombre: 'Les ombres', cri: 'Les cris', repas: 'Les repas', maison: 'Les maisons' };
-const NAMES_AR = { suite: 'مَا التَّالِي؟', intrus: 'الْمُخْتَلِف', memo: 'الْمُتَشَابِهَات', sudoku: 'الشَّبَكَة', compte: 'الْعَدّ', compare: 'أَكْثَر أَمْ أَقَلّ', calcul: 'الْحِسَاب', train: 'الْقِطَار', fois: 'الضَّرْب', trouvex: 'الْمُعَادَلَات', ballons: 'الْبَالُونَات', melange: 'مَزْجُ الْأَلْوَان', tri: 'التَّرْتِيب', simon: 'اللَّحْن', ombre: 'الظِّلَال', cri: 'الْأَصْوَات', repas: 'الطَّعَام', maison: 'الْبُيُوت' };
-const gameName = g => L(NAMES[g], NAMES_AR[g]), worldName = w => L(w.name, w.ar);
+const gameName = g => L(...DATA.TITLES[g]), worldName = w => L(w.name, w.ar);
 const AVATARS = ['lion', 'panda', 'lapin', 'chat', 'tigre', 'grenouille', 'chien', 'koala', 'singe', 'souris', 'ours', 'manchot'];
 const starsHtml = (n, of = 3) => range(1, of).map(i => img('2b50', i <= n ? '' : 'dim')).join('');
 const btn = (ic, cls = '', label = '') => `<button class="btn ${cls}" aria-label="${label}">${Art.icon(ic)}</button>`;
@@ -50,13 +49,13 @@ function home() {
   if (overtime()) return;
   const p = Store.p;
   const s = el(`<div class="home"><div class="top"><button class="avatar mini">${img(face(p.av))}</button><span class="pill big">${img('2b50')}${p.stars}</span><span class="grow"></span><button class="btn soft" aria-label="Parents">${img('2699-fe0f')}<b>${L('Parents', 'الْوَالِدَان')}</b></button></div>
-    <div class="isles"></div><div class="bottom"><button class="fox">${img('1f98a')}</button>${gaugeHtml()}<button class="big3 pk">${img('1f3de-fe0f')}<b>${L('Parc', 'الْحَدِيقَة')}</b></button><button class="big3 al">${img(face(p.owned[p.owned.length - 1]))}<b>${p.owned.length}/${animalsMax}</b></button></div></div>`);
+    <div class="isles"></div><div class="bottom"><button class="fox">${img('1f98a')}</button><button class="big3 defi${defiDone() ? ' fait' : ''}"><span class="cof">${img('1f3af')}${range(0, 2).map(i => img('2b50', defiDone() ? '' : 'dim')).join('')}</span><b>${L('Défi', 'التَّحَدِّي')}</b></button>${gaugeHtml()}<button class="big3 pk">${img('1f3de-fe0f')}<b>${L('Parc', 'الْحَدِيقَة')}</b></button><button class="big3 al">${img(face(p.owned[p.owned.length - 1]))}<b>${p.owned.length}/${animalsMax}</b></button></div></div>`);
   Object.keys(WORLDS).forEach((k, i) => {
     const w = WORLDS[k], n = w.games.reduce((t, g) => t + Store.game(g).lvl, 0), crown = w.games.every(g => Store.game(g).lvl >= 5);
     const b = el(`<button class="island" style="--i:${i}"><div class="ia">${w.art.map((e, j) => img(e, 'a' + j)).join('')}${crown ? img('1f451', 'crown') : ''}</div>${Art.island(w.a, w.b)}<span class="tag" style="--b:${w.b}">${worldName(w)}</span><span class="prog"><i style="width:${n / (w.games.length * LMAX) * 100}%"></i></span></button>`);
     s.querySelector('.isles').append(tap(b, () => world(k)));
   });
-  tap(s.querySelector('.avatar'), profiles); tap(s.querySelector('.soft'), gate); tap(s.querySelector('.pk'), park); tap(s.querySelector('.al'), album);
+  tap(s.querySelector('.avatar'), profiles); tap(s.querySelector('.soft'), gate); tap(s.querySelector('.defi'), defi); tap(s.querySelector('.pk'), park); tap(s.querySelector('.al'), album);
   tap(s.querySelector('.fox'), ev => { jump(ev.currentTarget); Snd.say('hello3'); });
   show(s, { bg: 'home', back: () => 'exit' });
   if (!greeted) { Snd.say(p.stars ? 'hello2' : 'hello1'); greeted = true; }
@@ -64,20 +63,40 @@ function home() {
 function world(k) {
   if (overtime()) return;
   const w = WORLDS[k], s = el(`<div class="world"><div class="top">${btn('home', '', 'Accueil')}<span class="grow"></span><span class="pill big">${img('2b50')}${Store.p.stars}</span></div><div class="cards c${w.games.length + (w.labo ? 1 : 0)}"></div></div>`);
-  if (w.labo) s.querySelector('.cards').append(tap(el(labCard(w)), labo));
+  if (w.labo) { const c = el(labCard(w)); s.querySelector('.cards').append(tap(c, labo)); hear(c, 'g_atelier'); }
+  // Le jeu conseillé est le moins avancé de l'île : il brille doucement
+  const tip = w.games.reduce((a, g) => Store.game(g).lvl < Store.game(a).lvl ? g : a);
   w.games.forEach((g, i) => {
     const G = GAMES[g], st = Store.game(g);
-    const c = el(`<button class="gcard" style="--a:${w.a};--b:${w.b};animation-delay:${i * .08}s"><div class="ga ${G.row ? 'row' : 'n' + G.art.length}">${G.art.map((e, j) => img(e, 'g' + j + (G.sil ? ' sil' : ''))).join('')}${G.sil ? img(G.art[0], 'g9') : ''}</div><b>${gameName(g)}</b><div class="lv"><span><i style="width:${(st.lvl - 1) / (LMAX - 1) * 100}%"></i></span><em>${st.lvl}</em></div></button>`);
-    s.querySelector('.cards').append(tap(c, () => play(g)));
+    const c = el(`<button class="gcard${g === tip ? ' tip' : ''}" data-g="${g}" style="--a:${w.a};--b:${w.b};animation-delay:${i * .08}s"><div class="ga ${G.row ? 'row' : 'n' + G.art.length}">${G.art.map((e, j) => e === 'ABC' ? `<b class="abcg">${L('A<i>a</i>', 'أ<i>ب</i>')}</b>` : img(e, 'g' + j + (G.sil ? ' sil' : ''))).join('')}${G.sil ? img(G.art[0], 'g9') : ''}</div><span class="dit" aria-label="Écouter">${Art.icon('speaker')}</span><b>${gameName(g)}</b><div class="lv"><span><i style="width:${(st.lvl - 1) / (LMAX - 1) * 100}%"></i></span><em>${st.lvl}</em></div></button>`);
+    s.querySelector('.cards').append(tap(c, () => play(g))); hear(c, 'g_' + g);
   });
   tap(s.querySelector('.btn'), home); show(s, { bg: k, back: home }); Snd.say('w_' + k);
 }
+// Petit haut-parleur d'une carte : dit le nom du jeu sans l'ouvrir
+const hear = (card, id) => card.querySelector('.dit').addEventListener('click', ev => { ev.stopPropagation(); Snd.wake(); jump(card.querySelector('.ga')); Snd.say(id); });
+
+// ---- Défi du jour : trois questions prises dans trois îles différentes, surtout là où l'enfant réussit le moins ----
+const dayKey = () => { const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); };
+const defiDone = () => Store.p.defi === dayKey();
+function defiPlan() {
+  const list = [].concat(...Object.keys(WORLDS).map(w => WORLDS[w].games.filter(g => !GAMES[g].rounds && g !== 'simon').map(g => { const st = Store.game(g); return { w, g, lv: Math.max(1, st.lvl - 1), n: st.played ? st.first / Math.max(1, st.total) + st.lvl / 40 + Math.random() * .15 : .75 + Math.random() * .3 }; })));
+  const o = []; for (const x of list.sort((a, b) => a.n - b.n)) if (o.length < 3 && !o.some(y => y.w === x.w)) o.push(x); return shuffle(o).map(x => [x.g, x.lv]);
+}
+function defi() {
+  if (defiDone()) { jump(document.querySelector('.defi')); return Snd.say('df_done'); }
+  play('defi', defiPlan());
+}
+function defiEnd() {
+  const p = Store.p; p.defi = dayKey(); const a = draw(); if (a) p.owned.push(a); else p.stars += 5; Store.save();
+  if (a) gift(a, home, 'df_ok'); else { home(); rain(); Snd.play('win'); }
+}
 
 // ---- Une partie ----
-function play(id) {
+function play(id, plan) { // plan (défi du jour) : [[jeu, niveau], …], une question chacun
   if (overtime()) return;
-  const G = GAMES[id], st = Store.game(id), L = st.lvl, total = G.rounds ? G.rounds(L) : 5;
-  const s = el(`<div class="game"><div class="top">${btn('back', '', 'Retour')}<div class="dots">${range(1, total).map(() => `<i>${img('2b50')}</i>`).join('')}</div><span class="lvb">${st.lvl}</span><button class="ask">${Art.icon('speaker')}<span></span></button></div><div class="stage"></div><button class="fox">${img('1f98a')}</button></div>`);
+  let G = GAMES[plan ? plan[0][0] : id], st = Store.game(plan ? plan[0][0] : id); const L = st.lvl, total = plan ? plan.length : G.rounds ? G.rounds(L) : 5, quit = () => plan ? home() : world(G.w);
+  const s = el(`<div class="game${plan ? ' ladefi' : ''}"><div class="top">${btn('back', '', 'Retour')}<div class="dots">${range(1, total).map(() => `<i>${img('2b50')}</i>`).join('')}</div><span class="lvb">${plan ? img('1f3af') : st.lvl}</span><button class="ask">${Art.icon('speaker')}<span></span></button></div><div class="stage"></div><button class="fox">${img('1f98a')}</button></div>`);
   const fox = s.querySelector('.fox'), dots = s.querySelector('.dots').children; let q, errs = 0, wrong = 0, first = 0, idle, idleN = 0, prev, praise = shuffle(range(1, 8));
   const R = {
     stage: s.querySelector('.stage'), st, i: 0, lock: true, dead: false,
@@ -89,7 +108,8 @@ function play(id) {
       const t = wait(1100); await wait(380); if (R.dead) return;
       await Snd.say([...(after || []), !after || R.i % 2 === 0 ? 'ok' + praise.pop() : null]); await t; await R.hold; R.hold = null; await wait(350);
       if (R.dead) return; s.classList.remove('yes');
-      if (++R.i < total) next(); else finish(id, G, st, first, wrong, total);
+      if (plan) { st.total++; st.first += errs ? 0 : 1; }
+      if (++R.i < total) next(); else if (plan) defiEnd(); else finish(id, G, st, first, wrong, total);
     },
     miss() { errs++; wrong++; },
     // Erreur : jamais de punition, on encourage puis on montre la réponse
@@ -129,18 +149,19 @@ function play(id) {
   async function next() {
     clearTimeout(idle); R.lock = true;
     // Première question : petite révision du niveau d'avant
-    const lv = R.i === 0 && L > 1 && total >= 5 ? L - 1 : L;
-    if (R.i < 2 && !(st.seen || []).includes(notion(lv))) { await lesson(lv); if (R.dead) return; }
+    const lv = plan ? plan[R.i][1] : R.i === 0 && L > 1 && total >= 5 ? L - 1 : L;
+    if (plan) { id = plan[R.i][0]; G = GAMES[id]; st = R.st = Store.game(id); if ($bg.dataset.t !== G.w) { $bg.dataset.t = G.w; $bg.innerHTML = Art.bg(G.w); } if (!R.i) { await Snd.say('df_go'); if (R.dead) return; } }
+    if ((plan || R.i < 2) && !(st.seen || []).includes(notion(lv))) { await lesson(lv); if (R.dead) return; }
     R.stage.replaceChildren(); errs = 0; idleN = 0; q = GAMES[id].make(R, lv); R.lock = false; arm();
     s.querySelector('.ask span').textContent = (q.text || voiceText(q.say[0])).replace(/ ([!?])/g, '\u00a0$1');
-    const key = q.text || q.say[0], same = prev === key && R.i > 1 && !q.text; prev = key;
+    const key = q.text || q.say[0], same = prev === key && R.i > 1 && !q.text && !plan; prev = key;
     const me = R.i; if (!same || q.always) await Snd.say(q.say); else if (q.short) await Snd.say(q.short); if (!R.dead && me === R.i && q.then) q.then();
   }
   R.stage.addEventListener('pointerdown', () => { if (!R.lock) { idleN = 0; pointAt(null); arm(); } });
   const again = () => { if (skip) return skip(); if (R.lock) return; jump(fox); ask().then(() => { if (!R.dead && q.then) q.then(); }); };
   s.addEventListener('click', ev => { if (skip && ev.isTrusted && !ev.target.closest('.btn')) skip(); }); // toucher l'écran passe la leçon
-  tap(fox, again, true); tap(s.querySelector('.ask'), again, true); tap(s.querySelector('.btn'), () => world(G.w));
-  show(s, { bg: G.w, back: () => world(G.w), onLeave: () => { R.dead = true; clearTimeout(idle); } });
+  tap(fox, again, true); tap(s.querySelector('.ask'), again, true); tap(s.querySelector('.btn'), quit);
+  show(s, { bg: G.w, back: quit, onLeave: () => { R.dead = true; clearTimeout(idle); } });
   next();
 }
 
@@ -168,9 +189,9 @@ function draw() {
   const common = left.filter(a => !LEGEND.includes(a)), leg = left.filter(a => LEGEND.includes(a));
   return leg.length && (!common.length || (own.length >= 12 && Math.random() < .15)) ? pick(leg) : pick(common);
 }
-function gift(a, then) {
+function gift(a, then, line = 'gift') {
   const s = el(`<div class="center giftbox"><div class="rays"></div><button class="present">${img('1f381')}</button></div>`), b = s.querySelector('.present'); let dead = false, n = 0;
-  show(s, { bg: 'nuit', back: () => { then(); }, onLeave: () => { dead = true; } }); Snd.say('gift');
+  show(s, { bg: 'nuit', back: () => { then(); }, onLeave: () => { dead = true; } }); Snd.say(line);
   const point = setTimeout(() => { if (!dead && !n) pointAt(b); }, 3500);
   b.addEventListener('click', async () => {
     if (n >= 3) return; n++; Snd.wake(); pointAt(null); clearTimeout(point);
