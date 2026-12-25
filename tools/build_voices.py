@@ -96,7 +96,7 @@ else:
 
 # Mot isolé : trop court pour être jugé seul, chaque prise est donc réécoutée trois fois de suite ; davantage d'essais
 seul = lambda k: k.startswith('m_')
-MOTS = {'pain': 'Pin.', 'oeil': 'Euil.', 'loup': 'Lou.', 'mais': 'Ma-ïsse.', 'bus': 'Busse.', 'ours': 'Ourse.', 'ananas': 'Anana.', 'oeuf': 'Euf.', 'avion': 'Avion.', 'nid': 'Ni.', 'main': 'Main.'}
+MOTS = {'pain': 'Pin. Pain. Pains. Peint.', 'oeil': 'Euil.', 'loup': 'Lou.', 'mais': 'Ma-ïsse.', 'bus': 'Busse.', 'ours': 'Ourse.', 'ananas': 'Anana.', 'oeuf': 'Euf.', 'avion': 'Avion.', 'nid': 'Ni.', 'main': 'Main. Mains. Maint. Mein.'}
 os.makedirs(OUT, exist_ok=True); ids = only or list(V)
 TAKES = ((.95, 10), (.88, 12), (1.0, 12), (.92, 16), (.84, 12), (.95, 20)) + (((.8, 14), (.9, 10), (1.05, 14), (.86, 16), (.95, 12), (.9, 18)) if only else ())
 if os.environ.get('INVERSE'): ids = ids[::-1]  # deux processus peuvent se rejoindre au milieu
@@ -105,7 +105,7 @@ for k in ids[part::parts]:
     if os.path.exists(f) and not only: continue
     U = spoken(t)
     if seul(k):
-        U = ([MOTS[k[2:]]] if lang == 'fr' and k[2:] in MOTS else []) + U; U = list(dict.fromkeys([q for u in U for q in (u, u.rstrip('.') + ' !', u.rstrip('.') + ',')]))
+        U = (re.findall(r'[^.]+\.', MOTS[k[2:]].replace('. ', '.')) if lang == 'fr' and k[2:] in MOTS else []) + U; U = list(dict.fromkeys([q for u in U for q in (u, u.rstrip('.') + ' !', u.rstrip('.') + ',')]))
     for i, (speed, steps) in enumerate(TAKES * 2 if seul(k) and only else TAKES):
         u = U[i % len(U)]; g = so.GenerationConfig(); g.sid, g.speed, g.num_steps, g.extra = 1, speed, steps, {'lang': lang}
         REP[0] = seul(k)
