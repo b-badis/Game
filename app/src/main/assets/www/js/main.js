@@ -252,19 +252,36 @@ function gate(ok) {
   m.querySelectorAll('.keys button').forEach(k => tap(k, () => { v += k.textContent; out.textContent = v; if (v.length < 2) return; if (+v === a * b) { m.remove(); backAction = old; then(); } else { v = ''; out.textContent = '?'; Snd.play('bad'); } }));
   $app.firstChild.append(m); Snd.say('parents');
 }
+// Mise à jour : le téléphone cherche, télécharge et vérifie (Updater.java) ; ici on affiche où il en est
+const maj = { etat: '', pc: 0, v: null };
+const majText = () => ({
+  cherche: L('Recherche d’une mise à jour…', 'جارٍ البحث عن تحديث…'), rien: L('Vous avez la dernière version.', 'لديكم أحدث إصدار.'),
+  trouve: maj.v ? L(`Nouvelle version ${maj.v.name} : ${(maj.v.notes || {}).fr || ''}`, `الإصدار الجديد ${maj.v.name}: ${(maj.v.notes || {}).ar || ''}`) : '', charge: L(`Téléchargement : ${maj.pc} %`, `جارٍ التنزيل: ${maj.pc}٪`).replace('٪', '%'),
+  permission: L('Autorisez « Safari Malin » à installer des applications, puis revenez ici.', 'اسمحوا للتطبيق بتثبيت التطبيقات، ثم عودوا إلى هنا.'), pret: L('Touchez « Mettre à jour » dans la fenêtre d’Android.', 'اضغطوا على «تحديث» في نافذة أندرويد.'),
+  reseau: L('Pas de connexion à Internet. Réessayez plus tard.', 'لا يوجد اتصال بالإنترنت. حاولوا لاحقًا.'), abime: L('Le fichier reçu est incomplet. Réessayez dans quelques minutes.', 'الملف غير مكتمل. حاولوا بعد بضع دقائق.')
+}[maj.etat] || '');
+const esc = t => t.replace(/[&<>"]/g, c => '&#' + c.charCodeAt(0) + ';');
+const majInner = () => `<p>${L('Version installée', 'الإصدار الحالي')} : <b>${esc(window.Maj.version())}</b></p><p class="majt">${esc(majText())}</p>${maj.etat === 'charge' ? `<div class="majb"><i style="width:${maj.pc}%"></i></div>` : ''}`;
+const majHtml = () => window.Maj ? `<h2>${L('Mise à jour', 'التحديث')}</h2><div class="maj ${maj.etat}"><div class="majx">${majInner()}</div><button class="majgo" data-maj>${majBtn()}</button></div>` : '';
+const majBtn = () => ['trouve', 'permission', 'pret'].includes(maj.etat) ? L('Installer la mise à jour', 'تثبيت التحديث') : L('Chercher une mise à jour', 'البحث عن تحديث');
+window.onMaj = (etat, x) => {
+  maj.etat = etat; if (etat === 'trouve') maj.v = x; maj.pc = etat === 'charge' ? +x || 0 : 0;
+  const n = document.querySelector('.maj'); if (n) { n.className = 'maj ' + etat; n.querySelector('.majx').innerHTML = majInner(); n.querySelector('.majgo').textContent = majBtn(); }
+};
 function parents() {
   const d = Store.d, t = Store.today(), s = el('<div class="parents"></div>');
   const draw = () => {
     const p = Store.p; s.innerHTML = `<div class="top">${btn('home', '', 'Accueil')}<h1>${L('Espace parents', 'رُكْنُ الْوَالِدَيْن')}</h1></div><div class="pbody">
-      <section><h2>${L('Réglages', 'الإعدادات')}</h2><label>${L('Langue', 'اللغة')}${langHtml()}</label><label>${L('Musique de fond', 'الموسيقى')}<button class="sw ${d.music ? 'on' : ''}" data-m></button></label>
+      <section>${majHtml()}<h2>${L('Réglages', 'الإعدادات')}</h2><label>${L('Langue', 'اللغة')}${langHtml()}</label><label>${L('Musique de fond', 'الموسيقى')}<button class="sw ${d.music ? 'on' : ''}" data-m></button></label>
       <div class="opt"><span>${L('Temps de jeu par jour', 'مدة اللعب في اليوم')}</span><div class="seg">${[0, 10, 15, 20, 30, 45].map(m => `<button data-t="${m}" class="${d.limit === m ? 'on' : ''}">${m ? m + L(' min', ' د') : L('Libre', 'حرّة')}</button>`).join('')}</div></div>
       <p>${L("Temps joué aujourd'hui", 'مدة اللعب اليوم')} : <b>${Math.round(t.sec / 60)} ${L('min', 'د')}</b></p>
       <h2>${L('Joueurs', 'اللاعبون')}</h2><div class="pl-row">${d.profiles.map((q, i) => `<button class="avatar mini ${i === d.cur ? 'on' : ''}" data-p="${i}">${img(face(q.av))}</button>`).join('')}</div>
       <button class="danger" data-del>${L('Supprimer ce joueur', 'حذف هذا اللاعب')}</button></section>
       <section class="wide"><h2>${L('Progression', 'التقدّم')}</h2><table><tr><th>${L('Jeu', 'اللعبة')}</th><th>${L('Niveau', 'المستوى')}</th><th>${L('Parties', 'المرات')}</th><th>${L('Réussi du premier coup', 'صحيح من أول مرة')}</th></tr>${Object.values(WORLDS).map(w => `<tr class="wr"><td colspan="4" style="color:${w.b}">${worldName(w)}</td></tr>` + w.games.map(g => { const x = Store.game(g); return `<tr><td>${gameName(g)}</td><td><div class="seg nv"><button data-g="${g}" data-v="-1">−</button><b>${x.lvl}</b><button data-g="${g}" data-v="1">+</button></div></td><td>${x.played}</td><td>${x.total ? Math.round(x.first / x.total * 100) + ' %' : '–'}</td></tr>`; }).join('')).join('')}</table>
-      <p class="cred">${L('Fonctionne sans Internet, sans publicité et sans collecte de données.', 'يعمل بدون إنترنت وبدون إعلانات وبدون جمع للبيانات.')}<br>Images : Fluent Emoji (Microsoft, MIT). Polices : Fredoka, Baloo Bhaijaan 2 (OFL). Cris : enregistrements Freesound (CC0 / CC-BY), voir CREDITS.md dans le projet.</p></section></div>`;
+      <p class="cred">${L('Le jeu fonctionne sans Internet, sans publicité et sans collecte de données. Internet sert seulement à chercher les mises à jour, ici.', 'تعمل اللعبة بدون إنترنت وبدون إعلانات وبدون جمع للبيانات. يُستخدم الإنترنت هنا فقط للبحث عن التحديثات.')}<br>Images : Fluent Emoji (Microsoft, MIT). Polices : Fredoka, Baloo Bhaijaan 2 (OFL). Cris : enregistrements Freesound (CC0 / CC-BY), voir CREDITS.md dans le projet.</p></section></div>`;
     const keep = f => ev => { const y = s.querySelector('.wide').scrollTop; f(ev); Store.save(); draw(); s.querySelector('.wide').scrollTop = y; };
     tap(s.querySelector('.btn'), () => Store.p ? home() : splash());
+    const mj = s.querySelector('[data-maj]'); if (mj) tap(mj, () => { const go = maj.etat === 'trouve' || maj.etat === 'permission' || maj.etat === 'pret'; onMaj(go ? 'charge' : 'cherche', 0); go ? window.Maj.install() : window.Maj.check(); });
     tap(s.querySelector('[data-m]'), keep(() => { d.music = !d.music; Snd.setMusic(d.music); }));
     s.querySelectorAll('[data-l]').forEach(b => tap(b, keep(() => setLang(b.dataset.l))));
     s.querySelectorAll('[data-t]').forEach(b => tap(b, keep(() => { d.limit = +b.dataset.t; t.extra = 0; })));
@@ -273,6 +290,7 @@ function parents() {
     const del = s.querySelector('[data-del]'); tap(del, () => { if (!del.dataset.ok) { del.dataset.ok = 1; del.textContent = L('Toucher encore pour tout effacer', 'اضغط مرة أخرى للحذف'); return; } d.profiles.splice(d.cur, 1); d.cur = 0; Store.save(); d.profiles.length ? draw() : splash(); });
   };
   draw(); show(s, { bg: 'home', back: home });
+  if (window.Maj && !['charge', 'trouve', 'permission', 'pret'].includes(maj.etat)) { onMaj('cherche'); window.Maj.check(); }
 }
 // Limite de temps quotidienne : vérifiée entre deux activités, jamais au milieu d'une partie
 function overtime() {

@@ -1,7 +1,7 @@
 # Safari Malin 🦊
 
 Jeu éducatif Android pour enfants d'environ 5 ans, en français et en arabe standard, entièrement guidé par la voix (aucune lecture nécessaire).
-Fonctionne hors ligne, sans publicité, sans achat, sans aucune permission.
+Fonctionne hors ligne, sans publicité, sans achat. Internet sert uniquement aux mises à jour, depuis l'espace parents.
 
 **Installer :** copier `dist/SafariMalin.apk` sur le téléphone ou la tablette (Android 7 ou plus), l'ouvrir et accepter l'installation.
 
@@ -46,3 +46,6 @@ en arabe, l'outil vérifie aussi que la fin des mots est bien prononcée. Après
 
 Pour qu'une mise à jour s'installe par-dessus l'ancienne version, l'APK doit être signé avec **la même clé**
 (`safari-malin.jks` + `keystore.properties`, à la racine, non versionnés).
+
+**Publier une mise à jour :** augmenter `versionCode` et `versionName` dans `app/build.gradle`, lancer `tools/publier.sh "nouveautés" "الجديد"`, puis envoyer
+`dist/SafariMalin.apk` et `dist/version.json` ensemble sur la branche par défaut. Les téléphones la proposent alors dans l'espace parents (`Updater.java`).

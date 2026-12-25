@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-    <!-- Aucune permission : l'application n'a pas accès à Internet. -->
+    <!-- Internet sert uniquement à chercher les mises à jour, depuis l'espace parents (Updater.java). Le jeu lui-même est hors ligne. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
     <application
         android:label="@string/app_name"
         android:icon="@mipmap/ic_launcher"
@@ -20,5 +22,10 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+        <provider
+            android:name=".ApkProvider"
+            android:authorities="${applicationId}.maj"
+            android:exported="false"
+            android:grantUriPermissions="true" />
     </application>
 </manifest>

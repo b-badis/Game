@@ -25,13 +25,14 @@ import java.io.IOException;
 import java.util.Collections;
 import java.util.Locale;
 
-/** Affiche le jeu (assets/www) en plein écran, entièrement hors ligne. */
+/** Affiche le jeu (assets/www) en plein écran, hors ligne (Internet ne sert qu'aux mises à jour). */
 public class MainActivity extends Activity {
     // Domaine réservé et fictif : toutes les requêtes sont servies depuis les fichiers de l'application.
     private static final String HOST = "safari-malin.invalid";
     private static final String BASE = "https://" + HOST + "/";
 
     private WebView web;
+    private Updater updater;
     private int insetLeft, insetRight;
 
     @Override
@@ -48,6 +49,7 @@ public class MainActivity extends Activity {
         // Inspection du jeu possible seulement dans la version de test (assembleDebug)
         boolean debug = (getApplicationInfo().flags & ApplicationInfo.FLAG_DEBUGGABLE) != 0;
         WebView.setWebContentsDebuggingEnabled(debug);
+        updater = new Updater(this, this::js);
         createWebView();
         if (Build.VERSION.SDK_INT >= 33) {
             getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, this::handleBack);
@@ -75,6 +77,9 @@ public class MainActivity extends Activity {
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(false);
         s.setCacheMode(WebSettings.LOAD_NO_CACHE);
+
+        // Seules les pages du jeu peuvent s'afficher ici : ce pont n'est donc jamais offert à un site extérieur
+        web.addJavascriptInterface(updater, "Maj");
 
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -200,6 +205,7 @@ public class MainActivity extends Activity {
     protected void onResume() {
         super.onResume();
         web.onResume();
+        updater.resume();
         js("window.onAndroidResume&&onAndroidResume()");
     }
 

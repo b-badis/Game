@@ -390,3 +390,4 @@ html.ar .ask span{font-size:.92em;line-height:1.25}
 .puz+.fitt .fitp{background:#ffffffe0;border-radius:calc(var(--u)*1.5)}.fitt{gap:calc(var(--u)*3)}
 .j7{max-width:calc(var(--u)*122);gap:calc(var(--u)*3)}.j7 .tile{width:calc(var(--u)*26);height:calc(var(--u)*26)}
 .hrs{flex-wrap:nowrap;max-width:none}.hrs .tile{width:calc(var(--u)*26)}
+.majgo{color:#fff;background:#2fae5f;border-radius:calc(var(--u)*2.5);padding:calc(var(--u)*2) calc(var(--u)*3.5);margin:calc(var(--u)*1) 0 calc(var(--u)*2);display:block}.cherche .majgo,.charge .majgo{opacity:.4;pointer-events:none}.maj.trouve{background:#fff6cf;border-radius:calc(var(--u)*3);padding:calc(var(--u)*1.5) calc(var(--u)*2.5)}.majb{height:calc(var(--u)*2.6);border-radius:99px;background:#eceaf8;overflow:hidden}.majb i{display:block;height:100%;background:#2fae5f}
