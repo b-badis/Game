@@ -82,6 +82,8 @@ const Snd = (() => {
     shake: () => { for (let i = 0; i < 4; i++) noise(i * .09, .06, 2600, .5); },
     open: () => { noise(0, .35, 1500, .6); [659, 784, 988, 1175, 1318, 1568].forEach((f, i) => bell(f, i * .06, .35)); },
     munch: () => { for (let i = 0; i < 3; i++) noise(i * .16, .09, 700, 1); },
+    pour: () => { for (let i = 0; i < 7; i++) note(240 + (i % 2) * 90 + i * 28, i * .085, .1, { to: 420 + i * 45, vol: .28 }); noise(0, .6, 700, .25); },
+    stir: s => { for (let i = 0; i < (s ? 1 : 4); i++) { noise(i * .4, .34, 520, .5); note(180, i * .4, .3, { to: 300, vol: .16 }); } },
     tone: i => bell(SCALE[i], 0, .7)
   };
   const play = (n, a) => { init(); FX[n](a); };

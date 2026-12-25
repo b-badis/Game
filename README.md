@@ -16,6 +16,7 @@ Fonctionne hors ligne, sans publicité, sans achat, sans aucune permission.
 - 18 jeux × 20 niveaux, avec de nouvelles règles au fil des niveaux ; la difficulté monte ou descend selon la réussite.
 - Mini-leçon animée à chaque nouvelle notion : le renard explique, montre un exemple, puis l'enfant joue (toucher l'écran pour passer).
 - La première question d'une partie révise le niveau précédent.
+- Mon atelier (monde Couleurs) : peinture libre avec 5 pots. L'enfant verse, mélange au doigt et remplit un carnet de 19 couleurs, qu'il peut rejouer. Recettes : `LAB` dans `js/data.js` ; animation : `js/vat.js`.
 - Une mémoire par joueur évite de reposer les questions récentes.
 - Récompenses : étoiles, cadeaux, collection de 60 animaux (avec une anecdote parlée), parc à décorer.
 - Jusqu'à 4 joueurs. Espace parents (protégé par une multiplication) : temps de jeu quotidien, musique, niveaux, progression.
@@ -29,6 +30,7 @@ Le jeu est en HTML/CSS/JS sans dépendance (`app/src/main/assets/www`), affiché
 node tools/fuzz.js                             # tous les jeux × niveaux × 3 formats d'écran
 node tools/bot.js /tmp/captures 800 360 1      # joue chaque jeu jusqu'au bout
 node tools/juste.js                            # vérifie les réponses des jeux de nombres
+node tools/labo.js                            # atelier : toutes les combinaisons, affichage, touchers au hasard
 node tools/repet.js                            # compte les questions répétées
 ```
 `LANGUE=ar` devant `node tools/bot.js` ou `node tools/screens.js` teste le jeu en arabe. La table des niveaux est en tête de chaque jeu (`js/games.js`).

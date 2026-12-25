@@ -17,7 +17,7 @@ const [dir, w = 800, h = 360, lvl = 1] = process.argv.slice(2);
     await p.waitForTimeout(900); await p.screenshot({ path: `${dir}/${id}-${w}-${lvl}.png` });
     let ok = false; const t0 = Date.now();
     let vu = 0, fini = 0; // mini-leçons : vues, et menées jusqu'à la bonne réponse
-    while (Date.now() - t0 < 55000) {
+    while (Date.now() - t0 < 80000) {
       const l = await p.evaluate(() => window.R && R.demo ? [1, R.done || (R.stage.querySelector('.memo') ? !!R.stage.querySelector('.won') : false)] : null); if (l) { vu = 1; fini = fini || l[1]; await p.waitForTimeout(40); continue; }
       if (await p.$('.lesson')) { await p.waitForTimeout(40); continue; }
       if (await p.$('.acts:not(.hid), .present')) { ok = true; break; }

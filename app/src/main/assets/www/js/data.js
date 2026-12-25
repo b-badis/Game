@@ -341,5 +341,24 @@
   for (const [a, b] of [[2, 2], [2, 3], [2, 4], [3, 2], [3, 3], [3, 4]]) V[`q_t_${a}_${b}`] = `Où y a-t-il ${NUM[a]} paquets de ${NUM[b]} ?`;
 
   V.q_h_hibou = 'Où habite le petit hibou ?'; // « le hibou » seul s'entend « l'ibou »
-  root.DATA = { ANIMALS, EXTRA, LEGEND, COLORS, MIXES, TRIPLES, NEAR, COUNT, FOODS, MEALS, HABITATS, HNEAR, CRIES, SORT, CATS, KIN, DECOR, NUM, VOICE: V };
+  // Atelier libre : 5 pots (R rouge, J jaune, B bleu, W blanc, N noir), 1 à 3 par bol. Contenu du bol → couleur obtenue
+  const LAB = {
+    pots: { R: 'rouge', J: 'jaune', B: 'bleu', W: 'blanc', N: 'noir' },
+    colors: { jauneclair: ['jaune clair', '#fff4ae', '#ecd766'], olive: ['vert olive', '#8f8f33', '#62621d'], violetfonce: ['violet foncé', '#50308f', '#321a66'], rosefonce: ['rose foncé', '#b9607f', '#8d4060'], bleugris: ['bleu gris', '#8199b8', '#586d8e'] },
+    mix: {
+      R: 'rouge', RR: 'rouge', RRR: 'rouge', J: 'jaune', JJ: 'jaune', JJJ: 'jaune', B: 'bleu', BB: 'bleu', BBB: 'bleu', W: 'blanc', WW: 'blanc', WWW: 'blanc', N: 'noir', NN: 'noir', NNN: 'noir',
+      RJ: 'orange', RRJ: 'orange', RJJ: 'orange', RB: 'violet', RRB: 'violet', RBB: 'violet', RW: 'rose', RRW: 'rose', RWW: 'rose', RN: 'bordeaux', RRN: 'bordeaux', RNN: 'noir',
+      JB: 'vert', JJB: 'vertclair', JBB: 'turquoise', JW: 'jauneclair', JJW: 'jauneclair', JWW: 'jauneclair', JN: 'olive', JJN: 'olive', JNN: 'noir',
+      BW: 'bleuclair', BBW: 'bleuclair', BWW: 'bleuclair', BN: 'bleufonce', BBN: 'bleufonce', BNN: 'noir', WN: 'gris', WWN: 'gris', WNN: 'gris',
+      RJB: 'marron', RJW: 'orangeclair', RJN: 'marron', RBW: 'mauve', RBN: 'violetfonce', RWN: 'rosefonce', JBW: 'vertclair', JBN: 'vertfonce', JWN: 'olive', BWN: 'bleugris'
+    }
+  };
+  const labName = k => (COLORS[k] || LAB.colors[k])[0], du = n => (/^orange/.test(n) ? "de l'" : 'du ') + n;
+  for (const k in LAB.colors) V['c_' + k] = `Ça, c'est ${LAB.colors[k][0]} !`;
+  for (const q in LAB.mix) if (q.length > 1 && new Set(q).size === q.length && !MIXES.some(m => m[2] === LAB.mix[q] && [...q].every(x => m.includes(LAB.pots[x])))) {
+    const n = [...q].map(x => du(LAB.pots[x])); V['r_l_' + q] = `${cap(n.slice(0, -1).join(', '))} et ${n[n.length - 1]}, ça donne ${du(labName(LAB.mix[q]))} !`;
+  }
+  Object.assign(V, { lab_go: "Voici ton atelier de peinture ! Touche un pot pour verser la couleur.", lab_stir: 'Maintenant, tourne avec ton doigt pour mélanger !', lab_new: 'Nouvelle couleur ! Elle va dans ton carnet.', lab_all: 'Bravo ! Tu as trouvé toutes les couleurs !' });
+
+  root.DATA = { LAB, ANIMALS, EXTRA, LEGEND, COLORS, MIXES, TRIPLES, NEAR, COUNT, FOODS, MEALS, HABITATS, HNEAR, CRIES, SORT, CATS, KIN, DECOR, NUM, VOICE: V };
 })(globalThis);

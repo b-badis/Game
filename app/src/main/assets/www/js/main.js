@@ -2,7 +2,7 @@
 const WORLDS = {
   logique: { name: 'Énigmes', ar: 'الْأَلْغَاز', a: '#b79bff', b: '#7a55f0', art: ['1f9e9', '1f4a1', '1f50d'], games: ['suite', 'intrus', 'memo', 'sudoku'] },
   maths: { name: 'Nombres', ar: 'الْأَرْقَام', a: '#ffc56e', b: '#f58a1f', art: ['1f9ee', '1f34e', '1f682'], games: ['compte', 'compare', 'calcul', 'train', 'fois', 'trouvex'] },
-  couleurs: { name: 'Couleurs', ar: 'الْأَلْوَان', a: '#ff9fcf', b: '#ee4f9c', art: ['1f3a8', '1f388', '1f308'], games: ['ballons', 'melange', 'tri', 'simon'] },
+  couleurs: { name: 'Couleurs', ar: 'الْأَلْوَان', a: '#ff9fcf', b: '#ee4f9c', art: ['1f3a8', '1f388', '1f308'], games: ['ballons', 'melange', 'tri', 'simon'], labo: true },
   animaux: { name: 'Animaux', ar: 'الْحَيَوَانَات', a: '#8fe08a', b: '#2fae5f', art: ['1f981', '1f418', '1f992'], games: ['ombre', 'cri', 'repas', 'maison'] }
 };
 const NAMES = { suite: 'Les suites', intrus: "L'intrus", memo: 'Les paires', sudoku: 'La grille', compte: 'Compter', compare: 'Plus ou moins', calcul: 'Calculs', train: 'Le train', fois: 'Multiplier', trouvex: 'Trouve x',
@@ -63,7 +63,8 @@ function home() {
 }
 function world(k) {
   if (overtime()) return;
-  const w = WORLDS[k], s = el(`<div class="world"><div class="top">${btn('home', '', 'Accueil')}<span class="grow"></span><span class="pill big">${img('2b50')}${Store.p.stars}</span></div><div class="cards c${w.games.length}"></div></div>`);
+  const w = WORLDS[k], s = el(`<div class="world"><div class="top">${btn('home', '', 'Accueil')}<span class="grow"></span><span class="pill big">${img('2b50')}${Store.p.stars}</span></div><div class="cards c${w.games.length + (w.labo ? 1 : 0)}"></div></div>`);
+  if (w.labo) s.querySelector('.cards').append(tap(el(labCard(w)), labo));
   w.games.forEach((g, i) => {
     const G = GAMES[g], st = Store.game(g);
     const c = el(`<button class="gcard" style="--a:${w.a};--b:${w.b};animation-delay:${i * .08}s"><div class="ga ${G.row ? 'row' : 'n' + G.art.length}">${G.art.map((e, j) => img(e, 'g' + j + (G.sil ? ' sil' : ''))).join('')}${G.sil ? img(G.art[0], 'g9') : ''}</div><b>${gameName(g)}</b><div class="lv"><span><i style="width:${(st.lvl - 1) / (LMAX - 1) * 100}%"></i></span><em>${st.lvl}</em></div></button>`);
@@ -86,7 +87,7 @@ function play(id) {
       Snd.play('good'); burst(node); jump(fox); s.classList.add('yes'); fly('2b50', node, dots[R.i]).then(() => { if (!R.dead) dots[R.i].classList.add('on'); });
       if (!praise.length) praise = shuffle(range(1, 8));
       const t = wait(1100); await wait(380); if (R.dead) return;
-      await Snd.say([...(after || []), !after || R.i % 2 === 0 ? 'ok' + praise.pop() : null]); await t; await wait(350);
+      await Snd.say([...(after || []), !after || R.i % 2 === 0 ? 'ok' + praise.pop() : null]); await t; await R.hold; R.hold = null; await wait(350);
       if (R.dead) return; s.classList.remove('yes');
       if (++R.i < total) next(); else finish(id, G, st, first, wrong, total);
     },
@@ -106,7 +107,7 @@ function play(id) {
   // Mini-leçon : à la première rencontre d'une notion, le renard explique et fait un exemple, puis c'est à l'enfant
   let skip = null;
   async function lesson(lv) {
-    const D = { stage: R.stage, st: {}, i: 0, lock: false, dead: false, demo: true, done: false, ok(n, after) { D.lock = D.done = true; pointAt(null); Snd.play('good'); burst(n); D.end = Snd.say(after || []); }, bad() {}, miss() {} };
+    const D = { stage: R.stage, st: {}, i: 0, lock: false, dead: false, demo: true, done: false, ok(n, after) { D.lock = D.done = true; pointAt(null); Snd.play('good'); burst(n); D.end = Promise.all([Snd.say(after || []), D.hold]); }, bad() {}, miss() {} };
     const on = () => !D.dead && !R.dead && D.stage.isConnected, stop = () => { D.dead = true; Snd.stop(); };
     R.stage.replaceChildren(); const e = GAMES[id].make(D, lv); s.classList.add('lesson'); R.k = D.k; skip = stop;
     s.querySelector('.ask span').textContent = voiceText('l_show');
@@ -117,7 +118,7 @@ function play(id) {
     else {
       if (on() && e.show) await e.show(on);
       if (on() && e.count) { let c = e.from || 1; for (const n of [...e.count()].slice(0, 20)) { if (!on()) break; if (e.clic) { n.click(); await wait(720); } else { jump(n); await Snd.say(['n' + c++]); } } }
-      for (let k = 0; k < 14 && on() && !D.done; k++) { const g = e.good(); if (!g) break; pointAt(g); await wait(900); if (!on()) break; g.classList.contains('bwrap') ? g.dispatchEvent(new PointerEvent('pointerdown')) : g.click(); pointAt(null); await wait(650); }
+      for (let k = 0; k < 14 && on() && !D.done; k++) { const g = e.good(); if (!g) { if (k > 11) break; await wait(500); continue; } pointAt(g); await wait(900); if (!on()) break; g.classList.contains('bwrap') ? g.dispatchEvent(new PointerEvent('pointerdown')) : g.click(); pointAt(null); await wait(650); }
     }
     if (on() && D.end) await D.end; pointAt(null); D.dead = true; skip = null; if (R.dead) return;
     const seen = st.seen || (st.seen = []); if (!seen.includes(D.k)) seen.push(D.k); Store.save();

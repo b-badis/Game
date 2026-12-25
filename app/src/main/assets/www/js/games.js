@@ -398,45 +398,58 @@ const GAMES = {
         const c = fresh(R, ['rouge', 'bleu', 'vert', 'violet', 'orange', 'rose', 'marron', 'turquoise'], x => 'clair' + x), s = shades(c, n), p = shuffle(range(0, n - 1));
         return { say: ['q_clair'], good: inOrder(R, p.map(i => Art.splash(s[i])), range(0, n - 1).map(i => p.indexOf(i)), { cls: 'big n' + n }) };
       }
-      if (m === 'trois') {
-        const [x, y, w, c] = fresh(R, TRIPLES, q => 't' + q), bd = el(`<div class="board mixb trio">${[x, y, w].map(q => Art.jar(q)).join('<i class="op">+</i>')}<i class="op">=</i><div class="bw">${Art.bowl(c)}<b>?</b></div></div>`); R.stage.append(bd);
-        const o = shuffle([c, ...farColors(c, keys.filter(q => ![x, y, w].includes(q)), n - 1)]), g = o.indexOf(c), t = choices(R, o.map(q => Art.splash(q)), g, { after: ['c_' + c], onGood: () => bd.classList.add('done') });
-        return { say: ['q_tripl'], good: () => t[g] };
+      // Bassine animée : B.pours verse les pots, B.mix les mélange (une seule fois), B.essai montre une autre combinaison puis revient
+      const bassin = () => {
+        const v = Vat(), alive = () => v.node.isConnected && !R.dead; let mixing = null, essai = 0;
+        const B = {
+          v, ready: Promise.resolve(),
+          pours(list) { B.ready = (async () => { await wait(450); for (const [q, jar] of list()) { if (!alive()) return; await v.pour(q, jar); } })(); return B.ready; },
+          mix(c) { essai++; if (!mixing) mixing = (async () => { await B.ready; if (alive()) await v.stir(c); await wait(500); })(); return mixing; },
+          async essai(p, q, back) { const n = ++essai, r = has(p, q); v.set([p, q]); await wait(350); const A = COLORS[p], Z = COLORS[q]; if (n === essai && alive()) await v.stir(r ? r[2] : ['', mixHex(A[1], Z[1], .5), mixHex(A[2], Z[2], .5)], 1200); await wait(1100); if (n === essai && alive()) v.set([back], true); }
+        }; return B;
+      };
+      if (m === 'trois' || m === 'donne') {
+        const q = fresh(R, m === 'trois' ? TRIPLES : MIXES.slice(a0, z0), q => m + q), c = q[q.length - 1], src = q.slice(0, -1), B = bassin();
+        const bd = el(`<div class="board mixb${m === 'trois' ? ' trio' : ''}">${src.map(x => Art.jar(x)).join('<i class="op">+</i>')}<i class="op">=</i><div class="bw"><b>?</b></div></div>`); bd.querySelector('.bw').prepend(B.v.node); R.stage.append(bd);
+        const all = m === 'trois' ? keys.filter(x => !src.includes(x)) : MIXES.slice(0, Math.max(6, z0)).map(x => x[2]).filter(x => !src.includes(x));
+        const o = shuffle([c, ...farColors(c, all, n - 1)]), g = o.indexOf(c), mixIt = () => { bd.classList.add('done'); return B.mix(c); };
+        const key = Object.keys(LAB.pots).filter(k => src.includes(LAB.pots[k])).join(''), told = m === 'donne' ? 'r_m_' + c : key.length === 3 && LAB.mix[key] === c ? 'r_l_' + key : 'c_' + c;
+        // Erreur : la peinture se mélange sous ses yeux, il n'a plus qu'à retrouver la couleur
+        const t = choices(R, o.map(x => Art.splash(x)), g, { after: [told], onGood: () => { R.hold = mixIt(); }, onBad: () => { mixIt(); return null; } });
+        if (R.stage.isConnected) B.pours(() => src.map((x, i) => [x, bd.querySelectorAll('.jar')[i]]));
+        return { say: [m === 'trois' ? 'q_tripl' : 'q_m_' + c], good: () => t[g], show: mixIt };
       }
-      const M = MIXES.slice(a0, z0), mx = fresh(R, M, q => m + q[2]), [a, b, c] = mx;
+      const M = MIXES.slice(a0, z0), mx = fresh(R, M, q => m + q[2]), [a, b, c] = mx, B = bassin();
       if (m === 'recette') { // retrouver les deux couleurs de départ
         const o = shuffle([mx, ...sample(MIXES.slice(0, Math.max(6, z0)).filter(x => x !== mx && !near(x[2], c)), n - 1)]), g = o.indexOf(mx);
-        R.stage.append(el(`<div class="board mixb"><span class="solo">${Art.splash(c)}</span></div>`));
-        const t = choices(R, o.map(x => `<div class="duo">${Art.jar(x[0])}<i>+</i>${Art.jar(x[1])}</div>`), g, { cls: 'duos', after: ['r_m_' + c] });
+        const bd = el('<div class="board mixb petit"><div class="bw"></div></div>'); bd.firstChild.append(B.v.node); B.v.set([c], true); R.stage.append(bd);
+        const t = choices(R, o.map(x => `<div class="duo">${Art.jar(x[0])}<i>+</i>${Art.jar(x[1])}</div>`), g, { cls: 'duos', after: ['r_m_' + c],
+          onGood: () => { B.v.clear(); B.pours(() => [[a, t[g].querySelectorAll('.jar')[0]], [b, t[g].querySelectorAll('.jar')[1]]]); R.hold = B.mix(c); }, onBad: i => { B.essai(o[i][0], o[i][1], c); return ['c_' + o[i][2]]; } });
         return { say: ['q_f_' + c], good: () => t[g] };
       }
       if (m === 'manque') {
         const f = rnd(2), x = f ? a : b, y = f ? b : a; // on donne x, on cherche y
-        const bd = el(`<div class="board mixb">${Art.jar(x)}<i class="op">+</i><div class="cell hole big">?</div><i class="op">=</i><span class="solo">${Art.splash(c)}</span></div>`); R.stage.append(bd);
+        const bd = el(`<div class="board mixb">${Art.jar(x)}<i class="op">+</i><div class="cell hole big">?</div><i class="op">=</i><div class="bw"></div></div>`); bd.querySelector('.bw').append(B.v.node); B.v.set([c], true); R.stage.append(bd);
         const o = shuffle([y, ...farColors(y, ['rouge', 'bleu', 'jaune', 'vert', 'blanc', 'noir', 'violet', 'marron', 'orange'].filter(q => q !== x && q !== c && !(has(x, q) && near(has(x, q)[2], c))), n - 1)]), g = o.indexOf(y);
-        const t = choices(R, o.map(q => Art.jar(q)), g, { after: ['r_m_' + c], onBad: i => { const q = has(x, o[i]); return q ? ['c_' + q[2]] : null; }, onGood: () => { const h = bd.querySelector('.hole'); h.innerHTML = Art.jar(y); h.classList.add('full'); } });
+        const t = choices(R, o.map(q => Art.jar(q)), g, { after: ['r_m_' + c], onBad: i => { const q = has(x, o[i]); B.essai(x, o[i], c); return q ? ['c_' + q[2]] : null; },
+          onGood: () => { const h = bd.querySelector('.hole'); h.innerHTML = Art.jar(y); h.classList.add('full'); B.v.clear(); B.pours(() => [[x, bd.querySelector('.jar')], [y, h.querySelector('.jar')]]); R.hold = B.mix(c); } });
         return { say: ['q_melm'], good: () => t[g] };
       }
-      if (m === 'verse') { // vrai atelier : l'enfant verse deux pots et voit le résultat
-        const need = [a, b], pots = shuffle([...need, ...sample(['rouge', 'bleu', 'jaune', 'blanc', 'noir', 'vert', 'violet', 'orange', 'marron'].filter(q => !need.includes(q)), n - 2)]); let sel = [];
-        const bd = el(`<div class="board mixb"><span class="solo">${Art.splash(c)}</span><i class="op">=</i><div class="bw verse">${Art.bowl('blanc')}</div></div>`), bw = bd.querySelector('.bw'), row = el(`<div class="choices jars n${n}"></div>`); R.stage.append(bd, row);
-        const paint = q => { bw.innerHTML = Art.bowl(q); bw.classList.add('full'); }, clear = () => { sel = []; nodes.forEach(x => x.classList.remove('good')); bw.innerHTML = Art.bowl('blanc'); bw.classList.remove('full'); };
-        let busy = false; const nodes = pots.map(q => {
-          const t = el(`<button class="tile">${Art.jar(q)}</button>`); row.append(t);
-          t.addEventListener('click', async () => {
-            if (R.lock || busy) return; Snd.wake(); if (sel.includes(q)) return clear(); sel.push(q); t.classList.add('good'); t.firstChild.animate([{ transform: 'none' }, { transform: 'translateY(-22%) rotate(-55deg)', offset: .45 }, { transform: 'none' }], { duration: 800 }); t.classList.remove('glow'); pointAt(null); Snd.play('tap');
-            if (sel.length < 2) return paint(q);
-            const r = has(...sel); if (r && r[2] === c) { paint(c); return R.ok(bw, ['r_m_' + c]); }
-            busy = true; if (r) paint(r[2]); else { const A = COLORS[sel[0]], B = COLORS[sel[1]]; paint(['', mixHex(A[1], B[1], .5), mixHex(A[2], B[2], .5)]); }
-            await Promise.all([R.bad(bw, r ? ['c_' + r[2]] : null, true), wait(1300)]); busy = false; if (!R.dead && !R.lock) clear();
-          }); return t;
-        });
-        return { say: ['q_v_' + c], good: () => nodes[pots.indexOf(need.find(q => !sel.includes(q)))] };
-      }
-      const bd = el(`<div class="board mixb">${Art.jar(a)}<i class="op">+</i>${Art.jar(b)}<i class="op">=</i><div class="bw">${Art.bowl(c)}<b>?</b></div></div>`); R.stage.append(bd);
-      const o = shuffle([c, ...farColors(c, MIXES.slice(0, Math.max(6, z0)).map(x => x[2]).filter(x => x !== a && x !== b), n - 1)]), g = o.indexOf(c);
-      const t = choices(R, o.map(x => Art.splash(x)), g, { after: ['r_m_' + c], onGood: () => bd.classList.add('done') });
-      return { say: ['q_m_' + c], good: () => t[g] };
+      // verse : vrai atelier, l'enfant verse deux pots et voit le résultat
+      const need = [a, b], pots = shuffle([...need, ...sample(['rouge', 'bleu', 'jaune', 'blanc', 'noir', 'vert', 'violet', 'orange', 'marron'].filter(q => !need.includes(q)), n - 2)]); let sel = [], busy = false;
+      const bd = el(`<div class="board mixb"><span class="solo">${Art.splash(c)}</span><i class="op">=</i><div class="bw"></div></div>`), v = B.v, row = el(`<div class="choices jars n${n}"></div>`); bd.querySelector('.bw').append(v.node); R.stage.append(bd, row);
+      const clear = () => { sel = []; nodes.forEach(x => x.classList.remove('good')); v.clear(); };
+      const nodes = pots.map(q => {
+        const t = el(`<button class="tile">${Art.jar(q)}</button>`); row.append(t);
+        t.addEventListener('click', async () => {
+          if (R.lock || busy) return; Snd.wake(); if (sel.includes(q)) return clear(); busy = true; sel.push(q); t.classList.add('good'); t.classList.remove('glow'); pointAt(null);
+          await v.pour(q, t.firstChild); if (R.dead) return; if (sel.length < 2) { busy = false; return; }
+          const r = has(...sel), A = COLORS[sel[0]], Z = COLORS[sel[1]]; await v.stir(r ? r[2] : ['', mixHex(A[1], Z[1], .5), mixHex(A[2], Z[2], .5)]); if (R.dead) return;
+          if (r && r[2] === c) return R.ok(bd.querySelector('.bw'), ['r_m_' + c]);
+          await Promise.all([R.bad(bd.querySelector('.bw'), r ? ['c_' + r[2]] : null, true), wait(1300)]); busy = false; if (!R.dead && !R.lock) clear();
+        }); return t;
+      });
+      return { say: ['q_v_' + c], good: () => busy ? null : nodes[pots.indexOf(need.find(q => !sel.includes(q)))] };
     }
   },
   tri: {
