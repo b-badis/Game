@@ -97,19 +97,31 @@ else:
 # Mot isolé : trop court pour être jugé seul, chaque prise est donc réécoutée trois fois de suite ; davantage d'essais
 seul = lambda k: k.startswith('m_')
 MOTS = {'pain': 'Pin. Pain. Pains. Peint.', 'oeil': 'Euil.', 'loup': 'Lou.', 'mais': 'Ma-ïsse.', 'bus': 'Busse.', 'ours': 'Ourse.', 'ananas': 'Anana.', 'oeuf': 'Euf.', 'avion': 'Avion.', 'nid': 'Ni.', 'main': 'Main. Mains. Maint. Mein.'}
+MOTSAR = {'chat': 'قِط. قط. قِطْ.', 'train': 'قطار. قِطارْ. قِطَارٌ.', 'singe': 'قرد. قِرْدْ. قِرْدٌ.', 'renard': 'ثعلب. ثَعلَبْ. ثَعْلَبٌ.', 'raisin': 'عنب. عِنَبْ. عِنَبٌ.', 'nid': 'عش. عُشْ. عُشٌّ.', 'grenouille': 'ضفدع. ضِفدَعْ. ضِفْدَعٌ.'}
+if lang == 'ar': MOTS = MOTSAR
 os.makedirs(OUT, exist_ok=True); ids = only or list(V)
 TAKES = ((.95, 10), (.88, 12), (1.0, 12), (.92, 16), (.84, 12), (.95, 20)) + (((.8, 14), (.9, 10), (1.05, 14), (.86, 16), (.95, 12), (.9, 18)) if only else ())
 if os.environ.get('INVERSE'): ids = ids[::-1]  # deux processus peuvent se rejoindre au milieu
+def apres(t, g):
+    """Le mot dit à la fin d'une petite phrase, puis isolé au plus long silence : articulation plus nette que le mot seul."""
+    a = tts.generate('اِسْمَعْ جَيِّدًا! ' + t, g); x = np.array(a.samples, 'f'); sr = a.sample_rate; w = sr // 100
+    e = np.array([np.abs(x[i:i + w]).max() for i in range(0, len(x) - w, w)]) > .02 * np.abs(x).max()
+    on = np.flatnonzero(e); gaps = [(q - p, q) for p, q in zip(on, on[1:]) if q - p > 12 and q > len(e) * .35]
+    if not gaps: return []
+    y = x[max(0, max(gaps)[1] * w - sr // 25):]
+    class A: samples = y; sample_rate = sr
+    return [clean(A)]
 for k in ids[part::parts]:
     f = f'{OUT}/{k}.ogg'; t = V[k]; best = None
     if os.path.exists(f) and not only: continue
     U = spoken(t)
     if seul(k):
-        U = (re.findall(r'[^.]+\.', MOTS[k[2:]].replace('. ', '.')) if lang == 'fr' and k[2:] in MOTS else []) + U; U = list(dict.fromkeys([q for u in U for q in (u, u.rstrip('.') + ' !', u.rstrip('.') + ',')]))
+        U = (re.findall(r'[^.]+\.', MOTS[k[2:]].replace('. ', '.')) if k[2:] in MOTS else []) + U; U = list(dict.fromkeys([q for u in U for q in (u, u.rstrip('.') + ' !', u.rstrip('.') + ',')]))
     for i, (speed, steps) in enumerate(TAKES * 2 if seul(k) and only else TAKES):
         u = U[i % len(U)]; g = so.GenerationConfig(); g.sid, g.speed, g.num_steps, g.extra = 1, speed, steps, {'lang': lang}
         REP[0] = seul(k)
         cands = [clean(tts.generate(u, g))]
+        if seul(k) and lang == 'ar' and only: cands += apres(t, g)
         for x, sr in cands:
             r = rate(t, u, np.concatenate([x, np.zeros(sr // 3, 'f')] * 3) if seul(k) else x, sr)
             if not best or r[0] > best[0][0]: best = (r, x, sr)

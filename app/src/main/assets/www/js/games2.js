@@ -62,7 +62,7 @@ function fit(R, W, H, slots, cls = '') {
     holes[j].dataset.f = 1; holes[j].innerHTML = slots[i].html; holes[j].classList.add('in1'); n.style.transform = ''; n.classList.add('used'); n.classList.remove('sel', 'glow'); sel = null; pointAt(null); burst(holes[j], 8, 14);
     if (--left) Snd.play('star', left % 4); else { bd.classList.add('fini'); R.ok(bd); } return true;
   };
-  const nodes = shuffle(slots.map((s, i) => i)).map(i => {
+  const nodes = shuffle(slots.map((s, i) => i)).sort((a, b) => cls === 'tan' ? slots[b].h - slots[a].h : 0).map(i => { // les grandes pièces sur la même ligne : tout tient à l'écran
     const s = slots[i], n = el(`<div class="fitp" style="width:${P(s, 'w')};height:${P(s, 'h')}">${s.html}</div>`); n.dataset.i = i; tray.append(n);
     drag(n, { can: () => !R.lock && !n.classList.contains('used'), onTap: () => { Snd.play('tap'); nodes.forEach(m => m.classList.toggle('sel', m === n)); sel = n; },
       onDrop: (x, y) => { let b = -1, bd2 = U * 13; holes.forEach((h, j) => { const [cx, cy] = centre(h), [px, py] = centre(n), d = Math.min(Math.hypot(cx - x, cy - y), Math.hypot(cx - px, cy - py)); if (!h.dataset.f && d < bd2 + (slots[j].k === s.k ? U * 3 : 0)) { bd2 = d; b = j; } }); return b >= 0 ? put(i, n, b) : false; } });
