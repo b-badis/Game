@@ -4,7 +4,7 @@ const { chromium } = require('playwright');
 const [dir, w = 800, h = 360, lvl = 1] = process.argv.slice(2);
 (async () => {
   const b = await chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
-  const ids = process.env.JEUX ? process.env.JEUX.split(',') : ['suite', 'intrus', 'memo', 'sudoku', 'compte', 'compare', 'calcul', 'train', 'fois', 'trouvex', 'ballons', 'melange', 'tri', 'simon', 'ombre', 'cri', 'repas', 'maison'];
+  const ids = process.env.JEUX ? process.env.JEUX.split(',') : ['suite', 'intrus', 'memo', 'sudoku', 'compte', 'compare', 'calcul', 'train', 'fois', 'trouvex', 'ballons', 'melange', 'tri', 'simon', 'ombre', 'cri', 'repas', 'maison', 'sons', 'lettres', 'langues', 'emotions', 'horloge', 'marchand', 'formes', 'robot'];
   const one = async id => {
     const c = await b.newContext({ viewport: { width: +w, height: +h }, hasTouch: true }), p = await c.newPage(); const errs = [];
     p.on('pageerror', e => errs.push(e.message)); p.on('console', m => /manquant/.test(m.text()) && errs.push(m.text()));
@@ -40,6 +40,6 @@ const [dir, w = 800, h = 360, lvl = 1] = process.argv.slice(2);
     const r = await p.evaluate(id => [Store.game(id), Store.p.stars, Store.p.owned.length], id);
     console.log(ok && !errs.length && r[1] === 3 && r[2] === 2 ? 'OK   ' : 'ECHEC', id, JSON.stringify(r), vu ? fini ? 'leçon ok' : 'LEÇON INCOMPLÈTE' : 'sans leçon', errs.join('|')); await c.close();
   };
-  const q = ids.slice(); await Promise.all(Array.from({ length: 4 }, async () => { while (q.length) await one(q.shift()); }));
+  const q = ids.slice(); await Promise.all(Array.from({ length: +process.env.PAR || 4 }, async () => { while (q.length) await one(q.shift()); }));
   await b.close();
 })();

@@ -13,7 +13,7 @@ const clapOk = k => isAr() || !(/[^é]e$/.test(WORDS[k][1]) || k === 'lion');
 function rhyme(k) {
   if (!isAr()) return WORDS[k][4];
   const w = WORDS[k][5].replace(/ّ/g, ''), b = w.replace(HARAKA, ''), last = b.slice(-1), prev = b.slice(-2, -1);
-  if (last === 'ة') return prev + 'ة'; if ('اوي'.includes(prev)) return prev + last; const h = w.match(/[\u064e-\u0650](?=.$)/); return h ? h[0] + last : '';
+  if (last === 'ة') return prev + 'ة'; if ('اوي'.includes(prev)) return (/َ[وي]ْ?.$/.test(w) ? 'َ' : '') + prev + last; const h = w.match(/[\u064e-\u0650](?=.$)/); return h ? h[0] + last : '';
 }
 const NASAL = ['on', 'in', 'an'];
 const rhymeNear = (a, b) => a === b || (isAr() ? a.slice(-1) === b.slice(-1) || [a, b].every(x => /[نم]$/.test(x)) : (NASAL.includes(a) && NASAL.includes(b)) || pairIn([['a', 'ar']], a, b));
@@ -106,7 +106,7 @@ Object.assign(GAMES, {
       }
       if (m === 'rime') {
         const rs = wids.filter(rhyme).map(rhyme).filter((r, i, l) => l.indexOf(r) !== i && l.indexOf(r) === l.lastIndexOf(r, i - 1)), r = fresh(R, [...new Set(rs)], x => 'r' + x), a = fresh(R, wids.filter(k => rhyme(k) === r)), b = words(1, k => rhyme(k) === r, wids, [a])[0];
-        return versus(R, 'q_rime', a, b, words(n - 1, k => !rhymeNear(rhyme(k), r) && !(r === 'é' && k === 'lait') && !(r === 'eil' && k === 'oeil') && !(r === 'a' && k === 'cheval'), wids, [a, b]));
+        return versus(R, 'q_rime', a, b, words(n - 1, k => !rhymeNear(rhyme(k), r) && !(r === 'é' && k === 'lait') && !(r === 'eil' && k === 'oeil') && !(r === 'a' && ['cheval', 'ananas'].includes(k)), wids, [a, b]));
       }
       if (m === 'int') {
         const s = fresh(R, all.filter(x => of(x).length >= n), x => 's' + x), l = words(n - 1, () => true, of(s)), x = words(1, k => !soundNear(sound1(k), s), ok, l)[0], o = shuffle([...l, x]), g = o.indexOf(x);

@@ -14,6 +14,7 @@ tts = so.OfflineTts(so.OfflineTtsConfig(model=so.OfflineTtsModelConfig(num_threa
     text_encoder=S + 'text_encoder.int8.onnx', vector_estimator=S + 'vector_estimator.int8.onnx', vocoder=S + 'vocoder.int8.onnx', tts_json=S + 'tts.json', unicode_indexer=S + 'unicode_indexer.bin', voice_style=S + 'voice.bin'))))
 def model(p): return so.OfflineRecognizer.from_whisper(encoder=p + 'encoder.int8.onnx', decoder=p + 'decoder.int8.onnx', tokens=p + 'tokens.txt', language=lang, num_threads=1, tail_paddings=800)
 big, small = model(R), model(D + 'sherpa-onnx-whisper-small/small-')
+REP = [False]
 def judge(f, x, sr):  # le petit modèle est moins bon : s'il comprend tout juste, c'est que c'est clair ; sinon le grand décide
     a = f(hear(x, sr, small)); return a if a[0] == 1 else max(a, f(hear(x, sr, big)), key=lambda q: q[0])
 def hear(x, sr, rec):
@@ -43,7 +44,7 @@ if lang == 'fr':
         a = sound(t)
         def f(h):
             b = sound(h)
-            if a and len(b) > len(a) and (a * 9).startswith(b): b = a  # Whisper répète souvent une phrase courte
+            if a and len(b) > len(a) and ((a * 9).startswith(b) or REP[0] and b.replace(a, '') == ''): b = a  # Whisper répète souvent une phrase courte
             return difflib.SequenceMatcher(None, a, b, autojunk=False).ratio(), f'{h}|{b}'
         c, h = judge(f, x, sr); return c, c == 1, h
 else:
@@ -89,10 +90,13 @@ else:
             b = norm(h)
             if a and len(b) > len(a) and (a * 9).startswith(b): b = a
             return sim(a, b), h
-        c, h = judge(g, x, sr); f = f'{OUT}/.{os.getpid()}.wav'; sf.write(f, x, sr); ph = phones(f); e = vowels(u); g = ''.join(HV[p[0]] for p in ph.split() if p[0] in HV); g = re.sub(r'(.)\1+', r'\1\1', g)
+        c, h = judge(g, x, sr); f = f'{OUT}/.{os.getpid()}.wav'; sf.write(f, x, sr); ph = phones(f); e = vowels(u) * (3 if REP[0] else 1); g = ''.join(HV[p[0]] for p in ph.split() if p[0] in HV); g = re.sub(r'(.)\1+', r'\1\1', g)
         v = sim(e, g); end = g[-1:] == e[-1:]
         return 2 * c + .6 * v + .8 * end, c > .97 and end and v >= .6, f'{h}|{c:.2f} v{v:.2f} {"fin ok" if end else "FIN ?"}|{ph}'
 
+# Mot isolé : trop court pour être jugé seul, chaque prise est donc réécoutée trois fois de suite ; davantage d'essais
+seul = lambda k: k.startswith('m_')
+MOTS = {'pain': 'Pin.', 'oeil': 'Euil.', 'loup': 'Lou.', 'mais': 'Ma-ïsse.', 'bus': 'Busse.', 'ours': 'Ourse.', 'ananas': 'Anana.', 'oeuf': 'Euf.', 'avion': 'Avion.', 'nid': 'Ni.', 'main': 'Main.'}
 os.makedirs(OUT, exist_ok=True); ids = only or list(V)
 TAKES = ((.95, 10), (.88, 12), (1.0, 12), (.92, 16), (.84, 12), (.95, 20)) + (((.8, 14), (.9, 10), (1.05, 14), (.86, 16), (.95, 12), (.9, 18)) if only else ())
 if os.environ.get('INVERSE'): ids = ids[::-1]  # deux processus peuvent se rejoindre au milieu
@@ -100,11 +104,18 @@ for k in ids[part::parts]:
     f = f'{OUT}/{k}.ogg'; t = V[k]; best = None
     if os.path.exists(f) and not only: continue
     U = spoken(t)
-    for i, (speed, steps) in enumerate(TAKES):
+    if seul(k):
+        U = ([MOTS[k[2:]]] if lang == 'fr' and k[2:] in MOTS else []) + U; U = list(dict.fromkeys([q for u in U for q in (u, u.rstrip('.') + ' !', u.rstrip('.') + ',')]))
+    for i, (speed, steps) in enumerate(TAKES * 2 if seul(k) and only else TAKES):
         u = U[i % len(U)]; g = so.GenerationConfig(); g.sid, g.speed, g.num_steps, g.extra = 1, speed, steps, {'lang': lang}
-        x, sr = clean(tts.generate(u, g)); r = rate(t, u, x, sr)
-        if not best or r[0] > best[0][0]: best = (r, x, sr)
-        if r[1]: break
+        REP[0] = seul(k)
+        cands = [clean(tts.generate(u, g))]
+        for x, sr in cands:
+            r = rate(t, u, np.concatenate([x, np.zeros(sr // 3, 'f')] * 3) if seul(k) else x, sr)
+            if not best or r[0] > best[0][0]: best = (r, x, sr)
+            if r[1]: break
+        if best and best[0][1]: break
+    if not best: print(f'??|0|{k}|{t}|aucune prise', flush=True); continue
     r, x, sr = best
     subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ar', str(sr), '-ac', '1', '-i', '-', '-c:a', 'libopus', '-b:a', '40k', f], input=x.tobytes(), check=True)
     print(f'{"ok" if r[1] else "??"}|{r[0]:.2f}|{k}|{t}|{r[2]}', flush=True)
